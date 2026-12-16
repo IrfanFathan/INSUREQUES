@@ -66,7 +66,7 @@ export default function WrongBankPage() {
       <div lang="en" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Repeat className="h-5 w-5 text-rose-700" aria-hidden="true" />
+            <Repeat className="h-4 w-4 text-rose-700" aria-hidden="true" />
             <h1 className="text-lg font-bold text-slate-900 sm:text-xl">
               Wrong-Answer Bank &amp; Mistake Review Queue
             </h1>

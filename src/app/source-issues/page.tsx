@@ -20,7 +20,7 @@ export default function SourceIssuesPage() {
       <div lang="en" className="rounded-xl border border-amber-300 bg-amber-50 p-4 shadow-sm">
         <div className="flex items-center gap-2">
           <AlertTriangle
-            className="h-5 w-5 text-amber-700"
+            className="h-4 w-4 text-amber-700"
             aria-hidden="true"
           />
           <h1 className="text-xl font-bold text-amber-950">

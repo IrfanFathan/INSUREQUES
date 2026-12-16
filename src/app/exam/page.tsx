@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  CheckCircle2,
+  Check,
   Circle,
   CircleDot,
-  Clock,
   Printer,
-  XCircle,
+  Timer,
+  X,
 } from "lucide-react";
 import {
   ALL_TOPICS,
@@ -178,7 +178,7 @@ export default function ExamPage() {
           </h2>
           {result.wrongQuestions.length === 0 ? (
             <p lang="en" className="mt-2 flex items-center gap-1.5 text-sm text-emerald-700">
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <Check className="h-4 w-4" aria-hidden="true" />
               <span>Perfect score! Zero missed questions.</span>
             </p>
           ) : (
@@ -190,7 +190,7 @@ export default function ExamPage() {
                 >
                   <div lang="en" className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-helper font-semibold tabular-nums">
-                      <XCircle
+                      <X
                         className="h-4 w-4 text-rose-700"
                         aria-hidden="true"
                       />
@@ -340,7 +340,7 @@ export default function ExamPage() {
       >
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2.5 py-1 text-sm font-bold text-white tabular-nums">
-            <Clock className="h-4 w-4" aria-hidden="true" />
+            <Timer className="h-4 w-4" aria-hidden="true" />
             <span>{formatTimer(secondsLeft)}</span>
           </span>
           <span className="text-helper font-medium text-slate-700 tabular-nums sm:text-sm">
@@ -354,7 +354,7 @@ export default function ExamPage() {
             target="_blank"
             className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1 text-helper font-semibold text-slate-800 hover:bg-slate-50"
           >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <Printer className="h-5 w-5" aria-hidden="true" />
             <span>Print Paper</span>
           </Link>
           <button
@@ -436,11 +436,11 @@ export default function ExamPage() {
                   <span lang="en" className="mt-0.5 flex shrink-0 items-center gap-1 text-helper font-semibold">
                     {isSelected ? (
                       <>
-                        <CircleDot className="h-4 w-4" aria-hidden="true" />
+                        <CircleDot className="h-5 w-5" aria-hidden="true" />
                         <span>Selected</span>
                       </>
                     ) : (
-                      <Circle className="h-4 w-4" aria-hidden="true" />
+                      <Circle className="h-5 w-5" aria-hidden="true" />
                     )}
                   </span>
                 </button>

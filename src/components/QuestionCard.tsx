@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
-  Bookmark,
-  CheckCircle2,
+  Check,
   Circle,
   CircleDot,
   Flag,
   ImageIcon,
+  Star,
   Volume2,
-  XCircle,
+  X,
 } from "lucide-react";
 import {
   CONFIDENCE_OPTIONS,
@@ -323,7 +323,7 @@ export function QuestionCard({
               aria-pressed={isSpeaking}
               className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-helper font-medium text-slate-700 hover:bg-slate-100"
             >
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <Volume2 className="h-5 w-5" aria-hidden="true" />
               <span>{isSpeaking ? "Stop" : "Read aloud"}</span>
             </button>
           )}
@@ -337,8 +337,8 @@ export function QuestionCard({
                 : "border-slate-200 text-slate-700 hover:bg-slate-100"
             }`}
           >
-            <Bookmark
-              className={`h-3.5 w-3.5 ${bookmarked ? "fill-amber-500 text-amber-600" : ""}`}
+            <Star
+              className={`h-5 w-5 ${bookmarked ? "fill-amber-500 text-amber-600" : ""}`}
               aria-hidden="true"
             />
             <span>{bookmarked ? "Saved" : "Save"}</span>
@@ -348,7 +348,7 @@ export function QuestionCard({
             onClick={() => setReportOpen((v) => !v)}
             className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-helper font-medium text-slate-700 hover:bg-slate-100"
           >
-            <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+            <Flag className="h-5 w-5" aria-hidden="true" />
             <span>Report error</span>
           </button>
         </div>
@@ -483,12 +483,12 @@ export function QuestionCard({
             containerStyle =
               "border-emerald-700 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-700";
             statusLabel = "Correct";
-            StatusIcon = CheckCircle2;
+            StatusIcon = Check;
           } else if (isWrongSelected) {
             containerStyle =
               "border-rose-700 bg-rose-50 text-rose-950 ring-2 ring-rose-700";
             statusLabel = "Incorrect";
-            StatusIcon = XCircle;
+            StatusIcon = X;
           }
 
           return (
@@ -519,7 +519,7 @@ export function QuestionCard({
                 lang="en"
                 className="mt-0.5 flex shrink-0 items-center gap-1 text-helper font-semibold"
               >
-                <StatusIcon className="h-4 w-4" aria-hidden="true" />
+                <StatusIcon className="h-5 w-5" aria-hidden="true" />
                 {statusLabel && <span>{statusLabel}</span>}
               </span>
             </button>
@@ -577,9 +577,9 @@ export function QuestionCard({
             }`}
           >
             {feedback.correct ? (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             ) : (
-              <XCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             )}
             <div className="text-sm">
               <p className="font-bold">

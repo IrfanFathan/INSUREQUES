@@ -130,7 +130,7 @@ export function MalayalamTextWithGlossary({
               aria-label="Close glossary definition"
               className="rounded p-1 text-slate-600 hover:bg-teal-100"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           <p lang="en" className="mt-1 text-helper text-slate-700 sm:text-sm">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  AlertCircle,
+  AlertTriangle,
   Compass,
   Download,
   Tag,
@@ -133,11 +133,11 @@ export default function ProgressPage() {
             onClick={handleExport}
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-helper font-semibold text-slate-800 hover:bg-slate-50"
           >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <Download className="h-5 w-5" aria-hidden="true" />
             <span>Export JSON</span>
           </button>
           <label className="focus-within-ring inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-helper font-semibold text-slate-800 hover:bg-slate-50">
-            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+            <Upload className="h-5 w-5" aria-hidden="true" />
             <span>Import JSON</span>
             <input
               type="file"
@@ -164,7 +164,7 @@ export default function ProgressPage() {
       <section className="rounded-xl border-2 border-rose-300 bg-white p-4 shadow-sm sm:p-5">
         <div lang="en" className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-5 w-5 text-rose-700" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 text-rose-700" aria-hidden="true" />
             <h2 className="text-base font-bold text-rose-950 tabular-nums">
               Sure but wrong ({report.sureButWrong.length})
             </h2>
@@ -227,7 +227,7 @@ export default function ProgressPage() {
       {/* Study Plan Suggestions */}
       <section lang="en" className="rounded-xl border border-teal-200 bg-teal-50/50 p-4 shadow-sm sm:p-5">
         <div className="flex items-center gap-2">
-          <Compass className="h-5 w-5 text-teal-800" aria-hidden="true" />
+          <Compass className="h-4 w-4 text-teal-800" aria-hidden="true" />
           <h2 className="text-base font-bold text-slate-900">
             Suggested Next 3 Topics to Study
           </h2>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
 import { OPTION_INDEX_LABEL, OPTION_KEYS, TOPIC_LABELS } from "@/lib/labels";
 import type { PublicQuestion } from "@/lib/types";
 
@@ -39,12 +38,9 @@ export default function SearchPage() {
   return (
     <div className="space-y-4">
       <section lang="en" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex items-center gap-2">
-          <Search className="h-5 w-5 text-teal-700" aria-hidden="true" />
-          <h1 className="text-xl font-bold text-slate-900">
-            Search Questions &amp; Options
-          </h1>
-        </div>
+        <h1 className="text-xl font-bold text-slate-900">
+          Search Questions &amp; Options
+        </h1>
         <p className="mt-1 text-helper text-slate-600">
           Exact-character matching across Malayalam and English text. Does not
           normalize Unicode, transliterate, or treat characters with and without

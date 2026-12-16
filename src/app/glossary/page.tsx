@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen } from "lucide-react";
 import { BilingualText } from "@/components/BilingualText";
 import type { GlossaryTerm } from "@/lib/types";
 
@@ -30,12 +29,9 @@ export default function GlossaryPage() {
   return (
     <div className="space-y-4">
       <div lang="en" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-teal-700" aria-hidden="true" />
-          <h1 className="text-xl font-bold text-slate-900">
-            Insurance Glossary
-          </h1>
-        </div>
+        <h1 className="text-xl font-bold text-slate-900">
+          Insurance Glossary
+        </h1>
         <p className="mt-1 text-helper text-slate-600">
           Key English and Malayalam insurance terms linked directly inside
           practice questions. Admins can edit terms in the Admin panel.

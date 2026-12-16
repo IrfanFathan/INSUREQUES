@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
-  Bookmark,
-  CheckCircle2,
-  ClipboardCheck,
+  Check,
   Flame,
   Layers,
   Repeat,
+  Star,
   Target,
+  Timer,
 } from "lucide-react";
 import type { ProgressReport } from "@/lib/progress";
 import { formatLocalDate } from "@/lib/streak";
@@ -73,7 +73,7 @@ export default function HomePage() {
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 tabular-nums"
           >
             <span>Continue ({report?.continueQuestionId ?? "Q001"})</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -120,7 +120,7 @@ export default function HomePage() {
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Flame className="h-5 w-5 text-amber-600" aria-hidden="true" />
+            <Flame className="h-4 w-4 text-amber-600" aria-hidden="true" />
             <h2 className="text-base font-bold text-slate-900">
               Daily Goal &amp; Streak
             </h2>
@@ -150,7 +150,7 @@ export default function HomePage() {
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
-            <Target className="h-5 w-5 text-teal-700" aria-hidden="true" />
+            <Target className="h-4 w-4 text-teal-700" aria-hidden="true" />
             <div>
               <p className="text-helper text-slate-600">Today&apos;s Progress</p>
               <p className="text-lg font-bold text-slate-900 tabular-nums">
@@ -160,7 +160,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
-            <Flame className="h-5 w-5 text-amber-600" aria-hidden="true" />
+            <Flame className="h-4 w-4 text-amber-600" aria-hidden="true" />
             <div>
               <p className="text-helper text-slate-600">Current Streak</p>
               <p className="text-lg font-bold text-slate-900 tabular-nums">
@@ -170,8 +170,8 @@ export default function HomePage() {
             </div>
           </div>
           <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
-            <CheckCircle2
-              className="h-5 w-5 text-emerald-700"
+            <Check
+              className="h-4 w-4 text-emerald-700"
               aria-hidden="true"
             />
             <div>
@@ -205,7 +205,7 @@ export default function HomePage() {
           href="/exam"
           className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-600"
         >
-          <ClipboardCheck
+          <Timer
             className="mt-0.5 h-5 w-5 shrink-0 text-teal-700"
             aria-hidden="true"
           />
@@ -238,7 +238,7 @@ export default function HomePage() {
           href="/practice?saved=1"
           className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-600"
         >
-          <Bookmark
+          <Star
             className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
             aria-hidden="true"
           />

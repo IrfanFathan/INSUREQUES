@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Lock, Shield } from "lucide-react";
+import { Check, Lock, Shield } from "lucide-react";
 import { ALL_TOPICS, TOPIC_LABELS } from "@/lib/labels";
 import type {
   ExplanationStatus,
@@ -159,7 +159,7 @@ export default function AdminPage() {
     return (
       <section lang="en" className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex items-center gap-2">
-          <Lock className="h-5 w-5 text-slate-800" aria-hidden="true" />
+          <Lock className="h-4 w-4 text-slate-800" aria-hidden="true" />
           <h1 className="text-lg font-bold text-slate-900">Admin Sign In</h1>
         </div>
         <p className="mt-1 text-helper text-slate-600">
@@ -194,7 +194,7 @@ export default function AdminPage() {
     <div className="space-y-4">
       <div lang="en" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <Shield className="h-5 w-5 text-teal-700" aria-hidden="true" />
+          <Shield className="h-4 w-4 text-teal-700" aria-hidden="true" />
           <h1 className="text-xl font-bold text-slate-900">Admin Panel</h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -272,7 +272,7 @@ export default function AdminPage() {
                       }
                       className="inline-flex items-center gap-1 rounded bg-teal-700 px-2.5 py-1 text-helper font-semibold text-white"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Check className="h-5 w-5" aria-hidden="true" />
                       <span>
                         {rep.status === "open" ? "Mark Resolved" : "Reopen"}
                       </span>
