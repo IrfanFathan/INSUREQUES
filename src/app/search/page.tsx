@@ -9,24 +9,31 @@ export default function SearchPage() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PublicQuestion[]>([]);
   const [loading, setLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed) {
       setResults([]);
+      setSearchError(null);
       return;
     }
 
     const handle = window.setTimeout(async () => {
       setLoading(true);
+      setSearchError(null);
       try {
         const res = await fetch(
           `/api/questions?q=${encodeURIComponent(trimmed)}`
         );
-        if (res.ok) {
-          const data = await res.json();
-          setResults(data.questions ?? []);
+        if (!res.ok) {
+          setSearchError("Unable to search questions right now. Please try again.");
+          return;
         }
+        const data = await res.json();
+        setResults(data.questions ?? []);
+      } catch {
+        setSearchError("Network error while searching questions.");
       } finally {
         setLoading(false);
       }
@@ -47,32 +54,48 @@ export default function SearchPage() {
           Zero-Width Joiner (ZWJ) as equal.
         </p>
 
+        <label htmlFor="search-questions-input" className="sr-only">
+          Search questions and options
+        </label>
         <input
+          id="search-questions-input"
           type="search"
           lang="ml"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search Malayalam or English terms (e.g. ULIP, NBFC, സറണ്ടര്‍, ക്ലെയിം)..."
-          className="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-ml-body"
+          className="mt-3 min-h-[44px] w-full rounded-lg border border-[var(--border-input)] px-3 py-2 text-ml-body"
         />
       </section>
 
-      {loading ? (
-        <div lang="en" className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
+      {searchError ? (
+        <div
+          role="alert"
+          lang="en"
+          className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"
+        >
+          {searchError}
+        </div>
+      ) : loading ? (
+        <div lang="en" aria-busy="true" className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
           Searching...
         </div>
-      ) : query.trim().length > 0 && results.length === 0 ? (
+      ) : query.trim().length === 0 ? (
+        <div lang="en" className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+          Enter a Malayalam word, English acronym (such as <code>ULIP</code>,{" "}
+          <code>NBFC</code>, or <code>SEBI</code>), or phrase to search across
+          question stems and all four options in the 278-question pool.
+        </div>
+      ) : results.length === 0 ? (
         <div lang="en" className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
           No matching questions found for &ldquo;{query.trim()}&rdquo;.
         </div>
       ) : (
         <div className="space-y-3">
-          {results.length > 0 && (
-            <p lang="en" className="text-helper font-medium text-slate-600 tabular-nums">
-              {results.length} matching question
-              {results.length === 1 ? "" : "s"}
-            </p>
-          )}
+          <p lang="en" className="text-helper font-medium text-slate-600 tabular-nums">
+            {results.length} matching question
+            {results.length === 1 ? "" : "s"}
+          </p>
           {results.map((q) => (
             <article
               key={q.id}
@@ -92,7 +115,7 @@ export default function SearchPage() {
                 </div>
                 <Link
                   href={`/practice?id=${q.id}`}
-                  className="rounded-md bg-teal-700 px-3 py-1 text-helper font-semibold text-white hover:bg-teal-800"
+                  className="inline-flex min-h-[44px] items-center rounded-md bg-teal-700 px-3 py-2 text-helper font-semibold text-white hover:bg-teal-800"
                 >
                   Open in Practice
                 </Link>

@@ -30,12 +30,14 @@ interface AdminReport {
 export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [authed, setAuthed] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [tab, setTab] = useState<"reports" | "questions" | "glossary">(
     "reports"
   );
 
   const [reports, setReports] = useState<AdminReport[]>([]);
+  const [reportError, setReportError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<MergedQuestion[]>([]);
   const [selectedQid, setSelectedQid] = useState("Q001");
   const [editQText, setEditQText] = useState("");
@@ -47,31 +49,41 @@ export default function AdminPage() {
   const [editTopic, setEditTopic] = useState<TopicId>("other");
   const [editTopicUnsure, setEditTopicUnsure] = useState(false);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [glossaryJson, setGlossaryJson] = useState("");
   const [glossaryMsg, setGlossaryMsg] = useState<string | null>(null);
+  const [glossaryError, setGlossaryError] = useState<string | null>(null);
 
   const loadAdminData = useCallback(async (pwd: string) => {
-    const headers = { "x-admin-password": pwd };
-    const [repRes, qRes, gRes] = await Promise.all([
-      fetch("/api/reports", { headers }),
-      fetch("/api/admin/questions", { headers }),
-      fetch("/api/glossary"),
-    ]);
+    try {
+      const headers = { "x-admin-password": pwd };
+      const [repRes, qRes, gRes] = await Promise.all([
+        fetch("/api/reports", { headers }),
+        fetch("/api/admin/questions", { headers }),
+        fetch("/api/glossary"),
+      ]);
 
-    if (repRes.status === 401 || qRes.status === 401) {
-      setAuthed(false);
-      setAuthError("Invalid admin password (or ADMIN_PASSWORD not set).");
-      return;
+      if (repRes.status === 401 || qRes.status === 401) {
+        setAuthed(false);
+        setAuthError("Invalid admin password (or ADMIN_PASSWORD not set).");
+        return;
+      }
+      if (!repRes.ok || !qRes.ok || !gRes.ok) {
+        setAuthError("Failed to load admin data. Please try again.");
+        return;
+      }
+      const repData = await repRes.json();
+      const qData = await qRes.json();
+      const gData = await gRes.json();
+      setReports(repData.reports ?? []);
+      setQuestions(qData.questions ?? []);
+      setGlossaryJson(JSON.stringify(gData.terms ?? [], null, 2));
+      setAuthed(true);
+      setAuthError(null);
+    } catch {
+      setAuthError("Network error while connecting to admin API.");
     }
-    const repData = await repRes.json();
-    const qData = await qRes.json();
-    const gData = await gRes.json();
-    setReports(repData.reports ?? []);
-    setQuestions(qData.questions ?? []);
-    setGlossaryJson(JSON.stringify(gData.terms ?? [], null, 2));
-    setAuthed(true);
-    setAuthError(null);
   }, []);
 
   useEffect(() => {
@@ -89,52 +101,73 @@ export default function AdminPage() {
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    await loadAdminData(password);
+    setLoggingIn(true);
+    try {
+      await loadAdminData(password);
+    } finally {
+      setLoggingIn(false);
+    }
   }
 
   async function handleSaveQuestion(e: React.FormEvent) {
     e.preventDefault();
     setSaveMsg(null);
-    const res = await fetch("/api/admin/questions", {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-password": password,
-      },
-      body: JSON.stringify({
-        questionId: selectedQid,
-        question_ml: editQText,
-        options: editOpts,
-        explanation_ml: editExpl,
-        explanation_status: editExplStatus,
-        needs_review: editNeedsReview,
-        topic: editTopic,
-        topic_unsure: editTopicUnsure,
-      }),
-    });
-    if (res.ok) {
+    setSaveError(null);
+    try {
+      const res = await fetch("/api/admin/questions", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-password": password,
+        },
+        body: JSON.stringify({
+          questionId: selectedQid,
+          question_ml: editQText,
+          options: editOpts,
+          explanation_ml: editExpl,
+          explanation_status: editExplStatus,
+          needs_review: editNeedsReview,
+          topic: editTopic,
+          topic_unsure: editTopicUnsure,
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setSaveError(data.error ?? `Failed to save override for ${selectedQid}.`);
+        return;
+      }
       setSaveMsg(`Saved override for ${selectedQid} in SQLite.`);
       await loadAdminData(password);
+    } catch {
+      setSaveError("Network error while saving question override.");
     }
   }
 
   async function handleResolveReport(id: number, status: "resolved" | "open") {
-    const res = await fetch(`/api/admin/reports/${id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-password": password,
-      },
-      body: JSON.stringify({ status }),
-    });
-    if (res.ok) {
+    setReportError(null);
+    try {
+      const res = await fetch(`/api/admin/reports/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-password": password,
+        },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) {
+        setReportError("Failed to update report status.");
+        return;
+      }
       await loadAdminData(password);
+    } catch {
+      setReportError("Network error while updating report status.");
     }
   }
 
   async function handleSaveGlossary(e: React.FormEvent) {
     e.preventDefault();
     setGlossaryMsg(null);
+    setGlossaryError(null);
     try {
       const terms = JSON.parse(glossaryJson) as GlossaryTerm[];
       const res = await fetch("/api/glossary", {
@@ -148,10 +181,10 @@ export default function AdminPage() {
       if (res.ok) {
         setGlossaryMsg("Glossary saved to data/glossary.json.");
       } else {
-        setGlossaryMsg("Failed to save glossary.");
+        setGlossaryError("Failed to save glossary.");
       }
     } catch {
-      setGlossaryMsg("Invalid JSON syntax.");
+      setGlossaryError("Invalid JSON syntax.");
     }
   }
 
@@ -167,13 +200,22 @@ export default function AdminPage() {
           environment variable.
         </p>
         <form onSubmit={handleLogin} className="mt-4 space-y-3">
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Admin password"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
+          <div>
+            <label
+              htmlFor="admin-password-input"
+              className="block text-helper font-semibold text-slate-700"
+            >
+              Admin password
+            </label>
+            <input
+              id="admin-password-input"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Admin password"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
           {authError && (
             <p role="alert" className="text-helper font-medium text-rose-700">
               {authError}
@@ -181,9 +223,10 @@ export default function AdminPage() {
           )}
           <button
             type="submit"
-            className="min-h-[40px] w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            disabled={loggingIn}
+            className="min-h-[44px] w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
           >
-            Unlock Admin
+            {loggingIn ? "Signing in..." : "Unlock Admin"}
           </button>
         </form>
       </section>
@@ -209,7 +252,7 @@ export default function AdminPage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`min-h-[36px] rounded-lg border px-3 py-1 text-helper font-semibold tabular-nums ${
+              className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold tabular-nums ${
                 tab === t.id
                   ? "border-teal-700 bg-teal-700 text-white"
                   : "border-slate-200 bg-slate-50 text-slate-700"
@@ -223,6 +266,11 @@ export default function AdminPage() {
 
       {tab === "reports" && (
         <div className="space-y-4">
+          {reportError && (
+            <p role="alert" lang="en" className="rounded-lg border border-rose-300 bg-rose-50 p-3 text-helper font-medium text-rose-800">
+              {reportError}
+            </p>
+          )}
           {reports.length === 0 ? (
             <div lang="en" className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
               No error reports submitted yet.
@@ -258,7 +306,7 @@ export default function AdminPage() {
                         setSelectedQid(rep.question_id);
                         setTab("questions");
                       }}
-                      className="rounded border border-slate-300 px-2.5 py-1 text-helper font-semibold hover:bg-slate-50"
+                      className="min-h-[44px] rounded border border-slate-300 px-3 py-2 text-helper font-semibold hover:bg-slate-50"
                     >
                       Edit Override
                     </button>
@@ -270,7 +318,7 @@ export default function AdminPage() {
                           rep.status === "open" ? "resolved" : "open"
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded bg-teal-700 px-2.5 py-1 text-helper font-semibold text-white"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded bg-teal-700 px-3 py-2 text-helper font-semibold text-white"
                     >
                       <Check className="h-5 w-5" aria-hidden="true" />
                       <span>
@@ -332,13 +380,13 @@ export default function AdminPage() {
           onSubmit={handleSaveQuestion}
           className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
         >
-          <div lang="en" className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-helper font-semibold text-slate-700">
+          <div lang="en" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <label className="block w-full text-helper font-semibold text-slate-700 sm:w-auto">
               Select Question
               <select
                 value={selectedQid}
                 onChange={(e) => setSelectedQid(e.target.value)}
-                className="ml-2 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm tabular-nums"
+                className="mt-1 block min-h-[44px] w-full max-w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm tabular-nums sm:ml-2 sm:mt-0 sm:inline-block sm:w-auto"
               >
                 {questions.map((q) => (
                   <option key={q.id} value={q.id}>
@@ -350,13 +398,14 @@ export default function AdminPage() {
               </select>
             </label>
 
-            <label className="flex items-center gap-2 text-helper font-semibold text-slate-800">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 py-2 text-helper font-semibold text-slate-800">
               <input
                 type="checkbox"
                 checked={!editNeedsReview}
                 onChange={(e) => setEditNeedsReview(!e.target.checked)}
+                className="h-5 w-5 shrink-0"
               />
-              Mark as Reviewed (clear source warning)
+              <span>Mark as Reviewed (clear source warning)</span>
             </label>
           </div>
 
@@ -417,7 +466,7 @@ export default function AdminPage() {
                 />
               </label>
 
-              <div lang="en" className="grid grid-cols-2 gap-2">
+              <div lang="en" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label className="block text-helper font-semibold text-slate-700">
                   Explanation Status
                   <select
@@ -425,7 +474,7 @@ export default function AdminPage() {
                     onChange={(e) =>
                       setEditExplStatus(e.target.value as ExplanationStatus)
                     }
-                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-helper"
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-helper"
                   >
                     <option value="human-written">human-written</option>
                     <option value="AI-drafted, unreviewed">
@@ -442,7 +491,7 @@ export default function AdminPage() {
                       setEditTopic(e.target.value as TopicId);
                       setEditTopicUnsure(false);
                     }}
-                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-helper"
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-helper"
                   >
                     {ALL_TOPICS.map((t) => (
                       <option key={t} value={t}>
@@ -456,12 +505,15 @@ export default function AdminPage() {
           </div>
 
           {saveMsg && (
-            <p lang="en" className="text-helper font-semibold text-emerald-700">{saveMsg}</p>
+            <p role="status" lang="en" className="text-helper font-semibold text-emerald-700">{saveMsg}</p>
+          )}
+          {saveError && (
+            <p role="alert" lang="en" className="text-helper font-semibold text-rose-700">{saveError}</p>
           )}
           <button
             type="submit"
             lang="en"
-            className="min-h-[42px] rounded-lg bg-teal-700 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            className="min-h-[44px] rounded-lg bg-teal-700 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-800"
           >
             Save Override (SQLite Only — JSON Never Modified)
           </button>
@@ -474,21 +526,28 @@ export default function AdminPage() {
           onSubmit={handleSaveGlossary}
           className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
         >
-          <p className="text-helper text-slate-600">
-            Edit <code>data/glossary.json</code> directly.
-          </p>
+          <label
+            htmlFor="admin-glossary-json"
+            className="block text-helper font-semibold text-slate-700"
+          >
+            Glossary JSON (<code>data/glossary.json</code>)
+          </label>
           <textarea
+            id="admin-glossary-json"
             rows={18}
             value={glossaryJson}
             onChange={(e) => setGlossaryJson(e.target.value)}
             className="w-full rounded-lg border border-slate-300 p-3 font-mono text-helper"
           />
           {glossaryMsg && (
-            <p className="text-helper font-semibold text-teal-800">{glossaryMsg}</p>
+            <p role="status" className="text-helper font-semibold text-emerald-700">{glossaryMsg}</p>
+          )}
+          {glossaryError && (
+            <p role="alert" className="text-helper font-semibold text-rose-700">{glossaryError}</p>
           )}
           <button
             type="submit"
-            className="min-h-[40px] rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            className="min-h-[44px] rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
           >
             Save Glossary File
           </button>
