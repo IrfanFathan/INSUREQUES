@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Check,
-  Circle,
   CircleDot,
   Flag,
   ImageIcon,
@@ -74,11 +73,15 @@ export function QuestionCard({
     null
   );
   const [mistakeSaved, setMistakeSaved] = useState(false);
+  const [mistakeError, setMistakeError] = useState<string | null>(null);
   const [showFullPage, setShowFullPage] = useState(false);
   const [bookmarked, setBookmarked] = useState(Boolean(question.bookmarked));
+  const [bookmarkStatus, setBookmarkStatus] = useState<string | null>(null);
+  const [bookmarkError, setBookmarkError] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportNote, setReportNote] = useState("");
   const [reportSent, setReportSent] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [hasMalayalamVoice, setHasMalayalamVoice] = useState<boolean | null>(
     null
@@ -93,11 +96,15 @@ export function QuestionCard({
     setFeedback(null);
     setSelectedMistake(null);
     setMistakeSaved(false);
+    setMistakeError(null);
     setShowFullPage(false);
     setBookmarked(Boolean(question.bookmarked));
+    setBookmarkStatus(null);
+    setBookmarkError(null);
     setReportOpen(false);
     setReportNote("");
     setReportSent(false);
+    setReportError(null);
     setErrorMsg(null);
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -166,6 +173,7 @@ export function QuestionCard({
     if (!feedback) return;
     setSelectedMistake(tag);
     setMistakeSaved(false);
+    setMistakeError(null);
     const payload = {
       attemptId: feedback.attemptId,
       questionId: question.id,
@@ -179,9 +187,12 @@ export function QuestionCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (res.ok) {
-        setMistakeSaved(true);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setMistakeError(data.error ?? "Could not save mistake tag. Please retry.");
+        return;
       }
+      setMistakeSaved(true);
     } catch {
       enqueueOfflineAction("/api/attempt/mistake", payload);
       setMistakeSaved(true);
@@ -189,25 +200,36 @@ export function QuestionCard({
   }
 
   async function handleToggleBookmark() {
+    setBookmarkStatus(null);
+    setBookmarkError(null);
     try {
       const res = await fetch("/api/bookmarks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ questionId: question.id }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setBookmarked(Boolean(data.bookmarked));
-        onBookmarkChange?.(question.id, Boolean(data.bookmarked));
+      if (!res.ok) {
+        setBookmarkError("Could not update bookmark. Please try again.");
+        return;
       }
+      const data = await res.json();
+      const nextSaved = Boolean(data.bookmarked);
+      setBookmarked(nextSaved);
+      setBookmarkStatus(nextSaved ? "Saved to bookmarks." : "Removed from bookmarks.");
+      onBookmarkChange?.(question.id, nextSaved);
     } catch {
-      // Ignore network error for toggle
+      setBookmarkError("Network error while updating bookmark.");
     }
   }
 
   async function handleSendReport(e: React.FormEvent) {
     e.preventDefault();
-    if (!reportNote.trim()) return;
+    setReportError(null);
+    setReportSent(false);
+    if (!reportNote.trim()) {
+      setReportError("Please describe what looks wrong before sending.");
+      return;
+    }
     const payload = { questionId: question.id, note: reportNote.trim() };
     try {
       const res = await fetch("/api/reports", {
@@ -215,10 +237,13 @@ export function QuestionCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (res.ok) {
-        setReportSent(true);
-        setReportNote("");
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setReportError(data.error ?? "Failed to submit report. Please try again.");
+        return;
       }
+      setReportSent(true);
+      setReportNote("");
     } catch {
       enqueueOfflineAction("/api/reports", payload);
       setReportSent(true);
@@ -321,7 +346,7 @@ export function QuestionCard({
               type="button"
               onClick={handleSpeak}
               aria-pressed={isSpeaking}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-helper font-medium text-slate-700 hover:bg-slate-100"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-200 px-3 py-2 text-helper font-medium text-slate-700 hover:bg-slate-100"
             >
               <Volume2 className="h-5 w-5" aria-hidden="true" />
               <span>{isSpeaking ? "Stop" : "Read aloud"}</span>
@@ -331,7 +356,7 @@ export function QuestionCard({
             type="button"
             onClick={handleToggleBookmark}
             aria-pressed={bookmarked}
-            className={`inline-flex min-h-[36px] items-center gap-1 rounded-md border px-2.5 py-1 text-helper font-medium ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-md border px-3 py-2 text-helper font-medium ${
               bookmarked
                 ? "border-amber-400 bg-amber-50 text-amber-900"
                 : "border-slate-200 text-slate-700 hover:bg-slate-100"
@@ -346,13 +371,24 @@ export function QuestionCard({
           <button
             type="button"
             onClick={() => setReportOpen((v) => !v)}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-helper font-medium text-slate-700 hover:bg-slate-100"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-200 px-3 py-2 text-helper font-medium text-slate-700 hover:bg-slate-100"
           >
             <Flag className="h-5 w-5" aria-hidden="true" />
             <span>Report error</span>
           </button>
         </div>
       </div>
+
+      {bookmarkStatus && (
+        <p lang="en" role="status" className="mt-2 text-helper font-medium text-emerald-700">
+          {bookmarkStatus}
+        </p>
+      )}
+      {bookmarkError && (
+        <p lang="en" role="alert" className="mt-2 text-helper font-medium text-rose-700">
+          {bookmarkError}
+        </p>
+      )}
 
       {/* Malayalam TTS voice hint when unavailable */}
       {hasMalayalamVoice === false && (
@@ -407,8 +443,12 @@ export function QuestionCard({
             className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
           />
           <div className="mt-2 flex items-center justify-between gap-2">
-            {reportSent ? (
-              <span className="text-helper font-medium text-emerald-700">
+            {reportError ? (
+              <span role="alert" className="text-helper font-medium text-rose-700">
+                {reportError}
+              </span>
+            ) : reportSent ? (
+              <span role="status" className="text-helper font-medium text-emerald-700">
                 Report submitted. Thank you!
               </span>
             ) : (
@@ -418,7 +458,7 @@ export function QuestionCard({
             )}
             <button
               type="submit"
-              className="min-h-[36px] rounded-md bg-slate-800 px-3 py-1.5 text-helper font-semibold text-white hover:bg-slate-700"
+              className="min-h-[44px] rounded-md bg-slate-800 px-4 py-2 text-helper font-semibold text-white hover:bg-slate-700"
             >
               Send Report
             </button>
@@ -448,7 +488,7 @@ export function QuestionCard({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setConfidence(opt.value)}
-                className={`min-h-[40px] rounded-lg border px-2 py-1.5 text-helper font-semibold transition-colors sm:text-sm ${
+                className={`min-h-[44px] rounded-lg border px-2 py-2 text-helper font-semibold transition-colors sm:text-sm ${
                   active
                     ? "border-teal-700 bg-teal-50 text-teal-900 ring-1 ring-teal-700"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -472,7 +512,7 @@ export function QuestionCard({
           let containerStyle =
             "border-slate-200 bg-white text-slate-900 hover:bg-slate-50";
           let statusLabel = "";
-          let StatusIcon = Circle;
+          let StatusIcon: typeof Check | null = null;
 
           if (!feedback && isSelected) {
             containerStyle =
@@ -500,7 +540,7 @@ export function QuestionCard({
               onClick={() => setSelected(key)}
               className={`flex min-h-[48px] w-full items-start justify-between gap-2 rounded-lg border p-3 text-left transition-colors ${containerStyle}`}
             >
-              <div className="flex min-w-0 items-start gap-2.5">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
                 <span
                   lang="en"
                   className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current text-helper font-bold tabular-nums"
@@ -509,19 +549,21 @@ export function QuestionCard({
                 </span>
                 <span
                   lang="ml"
-                  className="whitespace-pre-line break-words text-ml-body"
+                  className="min-w-0 flex-1 whitespace-pre-line break-words text-ml-body"
                 >
                   {question.options[key]}
                 </span>
               </div>
 
-              <span
-                lang="en"
-                className="mt-0.5 flex shrink-0 items-center gap-1 text-helper font-semibold"
-              >
-                <StatusIcon className="h-5 w-5" aria-hidden="true" />
-                {statusLabel && <span>{statusLabel}</span>}
-              </span>
+              {StatusIcon && statusLabel && (
+                <span
+                  lang="en"
+                  className="mt-0.5 flex shrink-0 items-center gap-1 text-helper font-semibold"
+                >
+                  <StatusIcon className="h-5 w-5" aria-hidden="true" />
+                  <span>{statusLabel}</span>
+                </span>
+              )}
             </button>
           );
         })}
@@ -533,33 +575,32 @@ export function QuestionCard({
         </p>
       )}
 
-      {/* Submit / Next controls */}
-      <div lang="en" className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-helper text-slate-500">
+      {/* Submit / Next controls (sticky bottom bar on mobile, inline on sm+) */}
+      <div
+        lang="en"
+        className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--surface)]/95 px-4 py-2.5 shadow-md backdrop-blur sm:static sm:z-auto sm:mt-4 sm:border-t-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none"
+      >
+        <p className="hidden text-helper text-slate-600 sm:block">
           Keys: <code>1-4</code> select, <code>Enter</code> submit,{" "}
           <code>N</code> next
         </p>
-        <div className="flex items-center gap-2">
-          {!feedback ? (
+        <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+          <button
+            type="button"
+            disabled={!selected || submitting || Boolean(feedback)}
+            onClick={handleSubmit}
+            className="min-h-[44px] flex-1 rounded-lg bg-[var(--action)] px-5 py-2 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)] disabled:cursor-not-allowed disabled:border disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)] sm:flex-none"
+          >
+            {submitting ? "Checking..." : "Submit Answer"}
+          </button>
+          {hasNext && onNext && (
             <button
               type="button"
-              disabled={!selected || submitting}
-              onClick={handleSubmit}
-              className="min-h-[44px] rounded-lg bg-teal-700 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={onNext}
+              className="min-h-[44px] flex-1 rounded-lg bg-[var(--action)] px-5 py-2 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)] sm:flex-none"
             >
-              {submitting ? "Checking..." : "Submit Answer"}
+              Next Question (N)
             </button>
-          ) : (
-            hasNext &&
-            onNext && (
-              <button
-                type="button"
-                onClick={onNext}
-                className="min-h-[44px] rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-              >
-                Next Question (N)
-              </button>
-            )
           )}
         </div>
       </div>
@@ -635,7 +676,7 @@ export function QuestionCard({
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleMistakeTag(tag.value)}
-                      className={`min-h-[38px] rounded-md border px-3 py-1 text-helper font-medium transition-colors ${
+                      className={`min-h-[44px] rounded-md border px-3 py-2 text-helper font-medium transition-colors ${
                         active
                           ? "border-rose-700 bg-rose-700 text-white"
                           : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
@@ -647,8 +688,13 @@ export function QuestionCard({
                 })}
               </div>
               {mistakeSaved && (
-                <p className="mt-1.5 text-helper font-medium text-emerald-700">
+                <p role="status" className="mt-1.5 text-helper font-medium text-emerald-700">
                   Mistake tag saved.
+                </p>
+              )}
+              {mistakeError && (
+                <p role="alert" className="mt-1.5 text-helper font-medium text-rose-700">
+                  {mistakeError}
                 </p>
               )}
             </div>
@@ -664,7 +710,7 @@ export function QuestionCard({
               <button
                 type="button"
                 onClick={() => setShowFullPage((v) => !v)}
-                className="text-helper font-semibold text-teal-700 underline"
+                className="inline-flex min-h-[44px] items-center px-2 text-helper font-semibold text-teal-700 underline"
               >
                 {showFullPage ? "Show question row crop" : "Show full page"}
               </button>

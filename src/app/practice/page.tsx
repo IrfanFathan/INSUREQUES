@@ -23,6 +23,7 @@ function PracticeContent() {
   const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadQuestions = useCallback(
     async (
@@ -33,6 +34,7 @@ function PracticeContent() {
       jumpToId?: string | null
     ) => {
       setLoading(true);
+      setLoadError(null);
       const params = new URLSearchParams();
       params.set("mode", targetMode === "random" ? "random" : "sequential");
       if (targetMode === "range") {
@@ -48,6 +50,10 @@ function PracticeContent() {
 
       try {
         const res = await fetch(`/api/questions?${params.toString()}`);
+        if (!res.ok) {
+          setLoadError("Unable to load questions. Please try again.");
+          return;
+        }
         const data = await res.json();
         const list: PublicQuestion[] = data.questions ?? [];
         setQuestions(list);
@@ -59,6 +65,8 @@ function PracticeContent() {
         } else {
           setIndex(0);
         }
+      } catch {
+        setLoadError("Network error while loading questions.");
       } finally {
         setLoading(false);
       }
@@ -80,7 +88,7 @@ function PracticeContent() {
   const currentQuestion = questions[index] ?? null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24 sm:pb-0">
       <div lang="en" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-lg font-bold text-slate-900 sm:text-xl">
@@ -107,7 +115,7 @@ function PracticeContent() {
               type="button"
               aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
-              className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-helper font-semibold sm:text-sm ${
+              className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold sm:text-sm ${
                 mode === m.id
                   ? "border-teal-700 bg-teal-700 text-white"
                   : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
@@ -133,7 +141,7 @@ function PracticeContent() {
                       Math.max(1, Math.min(280, Number(e.target.value) || 1))
                     )
                   }
-                  className="ml-1.5 w-16 rounded-md border border-slate-300 px-2 py-1 text-sm tabular-nums"
+                  className="ml-1.5 min-h-[44px] w-16 rounded-md border border-slate-300 px-2 py-2 text-sm tabular-nums"
                 />
               </label>
               <label className="text-helper font-medium text-slate-700">
@@ -148,7 +156,7 @@ function PracticeContent() {
                       Math.max(1, Math.min(280, Number(e.target.value) || 280))
                     )
                   }
-                  className="ml-1.5 w-16 rounded-md border border-slate-300 px-2 py-1 text-sm tabular-nums"
+                  className="ml-1.5 min-h-[44px] w-16 rounded-md border border-slate-300 px-2 py-2 text-sm tabular-nums"
                 />
               </label>
             </div>
@@ -161,7 +169,7 @@ function PracticeContent() {
               onChange={(e) =>
                 setTopic(e.target.value as TopicId | "all" | "unsure")
               }
-              className="ml-1.5 min-h-[36px] rounded-md border border-slate-300 bg-white px-2.5 py-1 text-helper sm:text-sm"
+              className="ml-1.5 min-h-[44px] rounded-md border border-slate-300 bg-white px-2.5 py-2 text-helper sm:text-sm"
             >
               <option value="all">All Topics</option>
               {ALL_TOPICS.map((t) => (
@@ -175,8 +183,25 @@ function PracticeContent() {
         </div>
       </div>
 
-      {loading ? (
-        <div lang="en" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+      {loadError ? (
+        <div
+          role="alert"
+          lang="en"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() =>
+              void loadQuestions(mode, rangeStart, rangeEnd, topic, initialId)
+            }
+            className="min-h-[44px] rounded-lg bg-rose-700 px-4 py-2 text-helper font-semibold text-white hover:bg-rose-800"
+          >
+            Retry
+          </button>
+        </div>
+      ) : loading ? (
+        <div lang="en" aria-busy="true" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
           Loading questions...
         </div>
       ) : !currentQuestion ? (
@@ -198,7 +223,7 @@ function PracticeContent() {
                 type="button"
                 disabled={index <= 0}
                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                className="min-h-[36px] rounded-md border border-slate-200 bg-white px-3 py-1 text-helper font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="min-h-[44px] rounded-md border border-[var(--border-input)] bg-[var(--surface)] px-3 py-2 text-helper font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
               >
                 Previous
               </button>
@@ -208,7 +233,7 @@ function PracticeContent() {
                 onClick={() =>
                   setIndex((i) => Math.min(questions.length - 1, i + 1))
                 }
-                className="min-h-[36px] rounded-md border border-slate-200 bg-white px-3 py-1 text-helper font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="min-h-[44px] rounded-md border border-[var(--border-input)] bg-[var(--surface)] px-3 py-2 text-helper font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
               >
                 Next
               </button>

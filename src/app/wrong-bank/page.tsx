@@ -71,7 +71,7 @@ export default function WrongBankPage() {
     MISTAKE_TAGS.find((t) => t.value === tag)?.label ?? "Untagged mistake";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24 sm:pb-0">
       <div lang="en" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">

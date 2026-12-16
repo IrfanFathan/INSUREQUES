@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BookOpen, X } from "lucide-react";
 import type { GlossaryTerm } from "@/lib/types";
 
@@ -88,7 +88,26 @@ export function MalayalamTextWithGlossary({
   className?: string;
 }) {
   const [activeTerm, setActiveTerm] = useState<GlossaryTerm | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const headingId = useId();
   const segments = segmentTextWithGlossary(text, glossary);
+
+  useEffect(() => {
+    if (!activeTerm) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveTerm(null);
+        triggerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeTerm]);
+
+  function handleClose() {
+    setActiveTerm(null);
+    triggerRef.current?.focus();
+  }
 
   return (
     <div className="space-y-2">
@@ -101,8 +120,11 @@ export function MalayalamTextWithGlossary({
             <button
               key={idx}
               type="button"
-              onClick={() => setActiveTerm(seg.term)}
-              className="inline underline decoration-teal-600 decoration-dotted underline-offset-4 hover:bg-teal-50 hover:text-teal-900"
+              onClick={(e) => {
+                triggerRef.current = e.currentTarget;
+                setActiveTerm(seg.term);
+              }}
+              className="relative inline underline decoration-teal-600 decoration-dotted underline-offset-4 before:absolute before:inset-x-0 before:top-1/2 before:h-[44px] before:-translate-y-1/2 before:content-[''] hover:bg-teal-50 hover:text-teal-900"
               title={`Glossary: ${seg.term.term}`}
             >
               {seg.text}
@@ -116,19 +138,24 @@ export function MalayalamTextWithGlossary({
       {activeTerm && (
         <div
           role="dialog"
+          aria-modal="false"
+          aria-labelledby={headingId}
           aria-label={`Glossary definition for ${activeTerm.term}`}
           className="rounded-lg border border-teal-200 bg-teal-50/90 p-3 text-sm text-slate-800 shadow-sm"
         >
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-1.5 font-semibold text-teal-900">
+            <div
+              id={headingId}
+              className="flex items-center gap-1.5 font-semibold text-teal-900"
+            >
               <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span lang="en">{activeTerm.term}</span>
             </div>
             <button
               type="button"
-              onClick={() => setActiveTerm(null)}
+              onClick={handleClose}
               aria-label="Close glossary definition"
-              className="rounded p-1 text-slate-600 hover:bg-teal-100"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-slate-600 hover:bg-teal-100"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
