@@ -121,7 +121,7 @@ class CdpClient {
 async function waitUntilCondition(
   cdp: CdpClient,
   predicateExpr: string,
-  timeoutMs = 20_000
+  timeoutMs = 30_000
 ): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -132,22 +132,55 @@ async function waitUntilCondition(
   throw new Error(`Timed out waiting for condition: ${predicateExpr}`);
 }
 
-function formatViolations(
-  pageName: string,
-  violations: axe.Result[]
-): string {
-  if (violations.length === 0) return `${pageName}: 0 violations`;
-  return violations
-    .map(
-      (v) =>
-        `[${pageName}] (${v.impact ?? "unknown"}) ${v.id}: ${v.help} — nodes: ${v.nodes
-          .map((n) => n.target.join(" "))
-          .join(" | ")}`
-    )
-    .join("\n");
-}
+const ROUTES_TO_AUDIT = [
+  {
+    name: "Home",
+    path: "/",
+    readyExpr: `document.body.innerText.includes("Usable Pool") && !document.body.innerText.includes("Loading your question pool")`,
+  },
+  {
+    name: "Practice",
+    path: "/practice",
+    readyExpr: `document.body.innerText.includes("Practice Mode") && document.body.innerText.includes("Question 1 of") && !document.body.innerText.includes("Loading questions")`,
+  },
+  {
+    name: "Exam",
+    path: "/exam",
+    readyExpr: `document.body.innerText.includes("Timed Mock Exam") && document.body.innerText.includes("Start Timed Exam")`,
+  },
+  {
+    name: "Progress",
+    path: "/progress",
+    readyExpr: `document.body.innerText.includes("Learning Progress") && !document.body.innerText.includes("Loading progress")`,
+  },
+  {
+    name: "Wrong Bank",
+    path: "/wrong-bank",
+    readyExpr: `document.body.innerText.includes("Wrong-Answer Bank") && !document.body.innerText.includes("Loading wrong-answer bank")`,
+  },
+  {
+    name: "Glossary",
+    path: "/glossary",
+    readyExpr: `document.body.innerText.includes("Insurance Glossary") && !document.body.innerText.includes("Loading glossary terms")`,
+  },
+  {
+    name: "Search",
+    path: "/search",
+    readyExpr: `document.body.innerText.includes("Search Questions")`,
+  },
+  {
+    name: "Source Issues",
+    path: "/source-issues",
+    readyExpr: `document.body.innerText.includes("Source-Incomplete Questions") && !document.body.innerText.includes("Loading source issues")`,
+  },
+  {
+    name: "Admin login",
+    path: "/admin",
+    readyExpr: `document.body.innerText.includes("Admin Sign In")`,
+  },
+] as const;
 
-describe("Accessibility baseline (axe-core on Home and Practice)", () => {
+describe("Accessibility coverage (axe-core across all screens)", () => {
   let tmpDir: string;
   let nextProc: ChildProcess | null = null;
   let chromeProc: ChildProcess | null = null;
@@ -237,7 +270,7 @@ describe("Accessibility baseline (axe-core on Home and Practice)", () => {
     }
   });
 
-  it("has zero serious or critical axe violations on Home and Practice", async () => {
+  it("has zero serious or critical axe violations on all screens", async () => {
     if (!cdp) throw new Error("CDP client not initialized");
 
     const axeSource = fs.readFileSync(
@@ -245,60 +278,58 @@ describe("Accessibility baseline (axe-core on Home and Practice)", () => {
       "utf8"
     );
 
-    const runAxeOnPath = async (routePath: string, readyExpr: string) => {
-      await cdp!.send("Page.navigate", { url: `${baseUrl}${routePath}` });
+    const summaryLines: string[] = ["=== AXE ALL-SCREENS RESULTS ==="];
+    const blocking: Array<{
+      screen: string;
+      id: string;
+      impact: string;
+      help: string;
+      elements: string[];
+    }> = [];
+
+    for (const route of ROUTES_TO_AUDIT) {
+      await cdp.send("Page.navigate", { url: `${baseUrl}${route.path}` });
       await waitUntilCondition(
-        cdp!,
-        `document.readyState === "complete" && (${readyExpr})`,
-        30_000
+        cdp,
+        `document.readyState === "complete" && (${route.readyExpr})`,
+        35_000
       );
-      await cdp!.evaluate<void>(axeSource);
-      return cdp!.evaluate<axe.AxeResults>(
+      await cdp.evaluate<void>(axeSource);
+      const results = await cdp.evaluate<axe.AxeResults>(
         `window.axe.run(document, { resultTypes: ["violations"] })`
       );
-    };
 
-    const homeResults = await runAxeOnPath(
-      "/",
-      `document.body.innerText.includes("Malayalam Insurance Exam Prep") && document.body.innerText.includes("Daily Goal")`
-    );
+      if (results.violations.length === 0) {
+        summaryLines.push(`${route.name} (${route.path}): 0 violations`);
+      } else {
+        for (const v of results.violations) {
+          const elements = v.nodes.map((n) => n.target.join(" "));
+          summaryLines.push(
+            `[${route.name}] (${v.impact ?? "unknown"}) ${v.id}: ${v.help} -> ${elements.join(" | ")}`
+          );
+          if (v.impact === "serious" || v.impact === "critical") {
+            blocking.push({
+              screen: `${route.name} (${route.path})`,
+              id: v.id,
+              impact: v.impact,
+              help: v.help,
+              elements,
+            });
+          }
+        }
+      }
+    }
 
-    const practiceResults = await runAxeOnPath(
-      "/practice",
-      `document.body.innerText.includes("Practice Mode") && document.body.innerText.includes("Question 1 of") && !document.body.innerText.includes("Loading questions...")`
-    );
-
-    const allViolations = [
-      ...homeResults.violations.map((v) => ({ page: "Home (/)", ...v })),
-      ...practiceResults.violations.map((v) => ({
-        page: "Practice (/practice)",
-        ...v,
-      })),
-    ];
-
-    console.info(
-      [
-        "=== AXE BASELINE RESULTS ===",
-        formatViolations("Home (/)", homeResults.violations),
-        formatViolations("Practice (/practice)", practiceResults.violations),
-      ].join("\n")
-    );
-
-    const seriousOrCritical = allViolations.filter(
-      (v) => v.impact === "serious" || v.impact === "critical"
-    );
+    console.info(summaryLines.join("\n"));
 
     expect(
-      seriousOrCritical,
-      seriousOrCritical
+      blocking,
+      blocking
         .map(
-          (v) =>
-            `[${v.page}] (${v.impact}) ${v.id}: ${v.help} -> ${v.nodes
-              .map((n) => n.target.join(" "))
-              .join(", ")}`
+          (b) =>
+            `[${b.screen}] (${b.impact}) ${b.id}: ${b.help} -> ${b.elements.join(", ")}`
         )
         .join("\n")
     ).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 });
-
