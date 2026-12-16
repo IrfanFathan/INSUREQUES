@@ -6,6 +6,7 @@ import type Database from "better-sqlite3";
 import { createDb, resetDbForTests } from "@/lib/db";
 import { clearQuestionCachesForTests, loadRawQuestions } from "@/lib/questions";
 import { createExam, getExamPublic, submitExam } from "@/lib/exam";
+import { shouldAutoSubmitExam } from "@/lib/exam-timer";
 
 describe("Phase 2 Step 5: Exam mode and print-safe payloads", () => {
   let tmpDir: string;
@@ -79,6 +80,45 @@ describe("Phase 2 Step 5: Exam mode and print-safe payloads", () => {
     expect(result.total).toBe(25);
     expect(result.secondsPerQuestion).toBe(20);
     expect(result.wrongQuestions).toHaveLength(15);
+  });
+
+  it("AUD-16: stops timer auto-submit loop when submitError is present and keeps Retry Submit control", () => {
+    expect(
+      shouldAutoSubmitExam({
+        examId: "exam-1",
+        hasResult: false,
+        submitError: null,
+        submitting: false,
+        secondsLeft: 0,
+      })
+    ).toBe(true);
+
+    expect(
+      shouldAutoSubmitExam({
+        examId: "exam-1",
+        hasResult: false,
+        submitError: "Failed to submit exam. Please retry.",
+        submitting: false,
+        secondsLeft: 0,
+      })
+    ).toBe(false);
+
+    expect(
+      shouldAutoSubmitExam({
+        examId: "exam-1",
+        hasResult: false,
+        submitError: null,
+        submitting: true,
+        secondsLeft: 0,
+      })
+    ).toBe(false);
+
+    const examPageSrc = fs.readFileSync(
+      path.resolve(process.cwd(), "src/app/exam/page.tsx"),
+      "utf8"
+    );
+    expect(examPageSrc).toContain("shouldAutoSubmitExam(");
+    expect(examPageSrc).toContain("Retry Submit");
   });
 });
 

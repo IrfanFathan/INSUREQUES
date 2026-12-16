@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Check,
-  Circle,
   CircleDot,
   Printer,
   Timer,
@@ -16,6 +15,7 @@ import {
   OPTION_KEYS,
   TOPIC_LABELS,
 } from "@/lib/labels";
+import { shouldAutoSubmitExam } from "@/lib/exam-timer";
 import { formatLocalDate } from "@/lib/streak";
 import type { OptionKey, PublicQuestion, TopicId } from "@/lib/types";
 import type { ExamSubmitResult } from "@/lib/exam";
@@ -103,7 +103,15 @@ export default function ExamPage() {
   // Countdown timer
   useEffect(() => {
     if (!examId || result || submitError || submitting) return;
-    if (secondsLeft <= 0) {
+    if (
+      shouldAutoSubmitExam({
+        examId,
+        hasResult: Boolean(result),
+        submitError,
+        submitting,
+        secondsLeft,
+      })
+    ) {
       void finishExam();
       return;
     }
@@ -159,13 +167,13 @@ export default function ExamPage() {
                 setExamId(null);
                 setResult(null);
               }}
-              className="min-h-[40px] rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+              className="min-h-[44px] rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
             >
               Start Another Exam
             </button>
             <Link
               href="/wrong-bank"
-              className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
             >
               Open Wrong-Answer Bank
             </Link>
@@ -200,7 +208,7 @@ export default function ExamPage() {
                     </div>
                     <Link
                       href={`/practice?id=${wq.questionId}`}
-                      className="rounded-md bg-slate-900 px-2.5 py-1 text-helper font-semibold text-white hover:bg-slate-800"
+                      className="inline-flex min-h-[44px] items-center rounded-md bg-slate-900 px-3 py-2 text-helper font-semibold text-white hover:bg-slate-800"
                     >
                       Review Question
                     </Link>
@@ -265,7 +273,7 @@ export default function ExamPage() {
                     setQuestionCount(cnt);
                     setTimeLimitMinutes(cnt === 25 ? 30 : cnt === 50 ? 60 : 120);
                   }}
-                  className={`min-h-[42px] rounded-lg border px-4 py-2 text-sm font-semibold tabular-nums ${
+                  className={`min-h-[44px] rounded-lg border px-4 py-2 text-sm font-semibold tabular-nums ${
                     questionCount === cnt
                       ? "border-teal-700 bg-teal-700 text-white"
                       : "border-slate-200 bg-slate-50 text-slate-800"
@@ -290,7 +298,7 @@ export default function ExamPage() {
                     Math.max(5, Math.min(240, Number(e.target.value) || 30))
                   )
                 }
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 tabular-nums"
+                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 tabular-nums"
               />
             </label>
 
@@ -299,7 +307,7 @@ export default function ExamPage() {
               <select
                 value={topic}
                 onChange={(e) => setTopic(e.target.value as TopicId | "all")}
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900"
+                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900"
               >
                 <option value="all">All Topics (278 questions)</option>
                 {ALL_TOPICS.map((t) => (
@@ -320,7 +328,7 @@ export default function ExamPage() {
             type="button"
             disabled={starting}
             onClick={startExam}
-            className="min-h-[44px] rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+            className="min-h-[44px] rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:border disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
           >
             {starting ? "Generating Exam..." : "Start Timed Exam"}
           </button>
@@ -352,7 +360,7 @@ export default function ExamPage() {
           <Link
             href={`/exam/${examId}/print`}
             target="_blank"
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1 text-helper font-semibold text-slate-800 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-helper font-semibold text-slate-800 hover:bg-slate-50"
           >
             <Printer className="h-5 w-5" aria-hidden="true" />
             <span>Print Paper</span>
@@ -361,7 +369,7 @@ export default function ExamPage() {
             type="button"
             disabled={submitting}
             onClick={finishExam}
-            className="min-h-[36px] rounded-md bg-teal-700 px-4 py-1.5 text-helper font-semibold text-white hover:bg-teal-800"
+            className="min-h-[44px] rounded-md bg-teal-700 px-4 py-2 text-helper font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:border disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
           >
             {submitting ? "Submitting..." : "Finish & Grade"}
           </button>
@@ -419,7 +427,7 @@ export default function ExamPage() {
                       : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  <div className="flex min-w-0 items-start gap-2.5">
+                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
                     <span
                       lang="en"
                       className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current text-helper font-bold tabular-nums"
@@ -428,21 +436,17 @@ export default function ExamPage() {
                     </span>
                     <span
                       lang="ml"
-                      className="whitespace-pre-line break-words text-ml-body"
+                      className="min-w-0 flex-1 whitespace-pre-line break-words text-ml-body"
                     >
                       {currentQ.options[key]}
                     </span>
                   </div>
-                  <span lang="en" className="mt-0.5 flex shrink-0 items-center gap-1 text-helper font-semibold">
-                    {isSelected ? (
-                      <>
-                        <CircleDot className="h-5 w-5" aria-hidden="true" />
-                        <span>Selected</span>
-                      </>
-                    ) : (
-                      <Circle className="h-5 w-5" aria-hidden="true" />
-                    )}
-                  </span>
+                  {isSelected && (
+                    <span lang="en" className="mt-0.5 flex shrink-0 items-center gap-1 text-helper font-semibold">
+                      <CircleDot className="h-5 w-5" aria-hidden="true" />
+                      <span>Selected</span>
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -453,7 +457,7 @@ export default function ExamPage() {
               type="button"
               disabled={currentIdx <= 0}
               onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-              className="min-h-[40px] rounded-md border border-slate-200 px-4 py-1.5 text-sm font-semibold disabled:opacity-40"
+              className="min-h-[44px] rounded-md border border-[var(--border-input)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
             >
               Previous
             </button>
@@ -463,7 +467,7 @@ export default function ExamPage() {
               onClick={() =>
                 setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))
               }
-              className="min-h-[40px] rounded-md bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
+              className="min-h-[44px] rounded-md bg-[var(--action)] px-4 py-2 text-sm font-semibold text-[var(--action-text)] disabled:cursor-not-allowed disabled:border disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
             >
               Next
             </button>
@@ -480,20 +484,30 @@ export default function ExamPage() {
           {questions.map((q, idx) => {
             const answered = Boolean(answers[q.id]);
             const active = idx === currentIdx;
+            const flagged = Boolean(q.needs_review);
+            const stateLabel = `Question ${idx + 1}, ${answered ? "answered" : "unanswered"}, ${flagged ? "flagged" : "not flagged"}`;
             return (
               <button
                 key={q.id}
                 type="button"
+                aria-label={stateLabel}
+                aria-current={active ? "true" : undefined}
                 onClick={() => setCurrentIdx(idx)}
-                className={`h-8 w-9 rounded text-helper font-semibold tabular-nums ${
+                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded px-1.5 text-helper font-semibold tabular-nums ${
                   active
-                    ? "bg-slate-900 text-white"
+                    ? "bg-slate-900 text-white ring-2 ring-slate-900 ring-offset-1"
                     : answered
-                      ? "bg-teal-100 text-teal-900"
-                      : "bg-slate-100 text-slate-700"
+                      ? "border border-teal-700 bg-teal-50 text-teal-950"
+                      : "border border-slate-200 bg-slate-100 text-slate-700"
                 }`}
               >
-                {idx + 1}
+                <span>{idx + 1}</span>
+                {answered && (
+                  <>
+                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">answered</span>
+                  </>
+                )}
               </button>
             );
           })}
