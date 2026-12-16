@@ -6,24 +6,45 @@ import { OfflineRegister } from "@/components/OfflineRegister";
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600"],
+  variable: "--font-ui",
   display: "swap",
+  fallback: [
+    "system-ui",
+    "-apple-system",
+    "BlinkMacSystemFont",
+    "Segoe UI",
+    "sans-serif",
+  ],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains-mono",
+  weight: "500",
+  variable: "--font-mono",
   display: "swap",
+  fallback: [
+    "ui-monospace",
+    "SFMono-Regular",
+    "Menlo",
+    "Monaco",
+    "Consolas",
+    "monospace",
+  ],
 });
 
 const notoMalayalam = Noto_Sans_Malayalam({
   subsets: ["malayalam"],
   weight: ["400", "500"],
-  variable: "--font-noto-ml",
+  variable: "--font-ml",
   display: "swap",
-  fallback: ["Noto Sans Malayalam", "Kartika", "Meera", "system-ui", "sans-serif"],
+  fallback: [
+    "Noto Sans Malayalam",
+    "Kartika",
+    "Meera",
+    "system-ui",
+    "sans-serif",
+  ],
 });
 
 export const metadata: Metadata = {
