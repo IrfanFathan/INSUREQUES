@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, Columns2, Eye, Repeat } from "lucide-react";
 import { QuestionCard } from "@/components/QuestionCard";
@@ -34,18 +35,26 @@ export default function WrongBankPage() {
   const [filterDue, setFilterDue] = useState(false);
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadBank = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [bankRes, glossRes] = await Promise.all([
         fetch("/api/wrong-bank"),
         fetch("/api/glossary"),
       ]);
+      if (!bankRes.ok || !glossRes.ok) {
+        setLoadError("Unable to load Wrong-Answer Bank. Please try again.");
+        return;
+      }
       const bankData = await bankRes.json();
       const glossData = await glossRes.json();
       setItems(bankData.items ?? []);
       setGlossary(glossData.terms ?? []);
+    } catch {
+      setLoadError("Network error while loading Wrong-Answer Bank.");
     } finally {
       setLoading(false);
     }
@@ -90,7 +99,7 @@ export default function WrongBankPage() {
               setFilterDue(false);
               setIndex(0);
             }}
-            className={`min-h-[36px] rounded-lg border px-3 py-1 text-helper font-semibold tabular-nums ${
+            className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold tabular-nums ${
               !filterDue
                 ? "border-teal-700 bg-teal-700 text-white"
                 : "border-slate-200 bg-slate-50 text-slate-700"
@@ -105,7 +114,7 @@ export default function WrongBankPage() {
               setFilterDue(true);
               setIndex(0);
             }}
-            className={`min-h-[36px] rounded-lg border px-3 py-1 text-helper font-semibold tabular-nums ${
+            className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold tabular-nums ${
               filterDue
                 ? "border-teal-700 bg-teal-700 text-white"
                 : "border-slate-200 bg-slate-50 text-slate-700"
@@ -116,15 +125,53 @@ export default function WrongBankPage() {
         </div>
       </div>
 
-      {loading ? (
-        <div lang="en" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+      {loadError ? (
+        <div
+          role="alert"
+          lang="en"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() => void loadBank()}
+            className="min-h-[44px] rounded-lg bg-rose-700 px-4 py-2 text-helper font-semibold text-white hover:bg-rose-800"
+          >
+            Retry
+          </button>
+        </div>
+      ) : loading ? (
+        <div lang="en" aria-busy="true" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
           Loading wrong-answer bank...
         </div>
       ) : !current ? (
         <div lang="en" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-          {filterDue
-            ? "No reviews due right now. Switch to 'All in bank' to practice ahead."
-            : "Your wrong-answer bank is empty!"}
+          <p>
+            {filterDue
+              ? "No reviews due right now. Switch to 'All in bank' to practice ahead."
+              : "Your wrong-answer bank is empty!"}
+          </p>
+          <div className="mt-4 flex justify-center">
+            {filterDue && items.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterDue(false);
+                  setIndex(0);
+                }}
+                className="min-h-[44px] rounded-lg bg-teal-700 px-4 py-2 text-helper font-semibold text-white hover:bg-teal-800"
+              >
+                View all in bank
+              </button>
+            ) : (
+              <Link
+                href="/practice"
+                className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-4 py-2 text-helper font-semibold text-white hover:bg-teal-800"
+              >
+                Go to Practice
+              </Link>
+            )}
+          </div>
         </div>
       ) : (
         <>
@@ -139,7 +186,7 @@ export default function WrongBankPage() {
                 type="button"
                 disabled={index <= 0}
                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                className="min-h-[34px] rounded-md border border-slate-200 bg-white px-3 py-1 font-semibold disabled:opacity-40"
+                className="min-h-[44px] rounded-md border border-slate-200 bg-white px-3 py-2 font-semibold disabled:opacity-40"
               >
                 Previous
               </button>
@@ -149,7 +196,7 @@ export default function WrongBankPage() {
                 onClick={() =>
                   setIndex((i) => Math.min(visibleItems.length - 1, i + 1))
                 }
-                className="min-h-[34px] rounded-md border border-slate-200 bg-white px-3 py-1 font-semibold disabled:opacity-40"
+                className="min-h-[44px] rounded-md border border-slate-200 bg-white px-3 py-2 font-semibold disabled:opacity-40"
               >
                 Next
               </button>
