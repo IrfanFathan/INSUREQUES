@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AlertTriangle, Check, Info, X } from "lucide-react";
 
 export type BadgeVariant =
   | "neutral"
@@ -10,16 +11,25 @@ export type BadgeVariant =
 
 const BADGE_CLASSES: Record<BadgeVariant, string> = {
   neutral:
-    "border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-[var(--color-ink)]",
-  dark: "border border-transparent bg-[var(--color-ink)] text-white",
+    "border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[var(--text-primary)]",
+  dark: "border border-transparent bg-[var(--action)] text-[var(--action-text)]",
   primary:
-    "border border-teal-200 bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]",
+    "border border-[var(--border-input)] bg-[var(--bg-sidebar)] text-[var(--text-primary)]",
   success:
-    "border border-emerald-300 bg-[var(--color-success-soft)] text-[var(--color-success-ink)]",
+    "border border-[var(--success)] bg-[var(--success-soft)] text-[var(--success)]",
   warning:
-    "border border-amber-300 bg-[var(--color-warning-soft)] text-[var(--color-warning-ink)]",
+    "border border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--warning)]",
   error:
-    "border border-rose-300 bg-[var(--color-error-soft)] text-[var(--color-error-ink)]",
+    "border border-[var(--error)] bg-[var(--error-soft)] text-[var(--error)]",
+};
+
+const DEFAULT_BADGE_ICONS: Record<BadgeVariant, typeof Info> = {
+  neutral: Info,
+  dark: Info,
+  primary: Info,
+  success: Check,
+  warning: AlertTriangle,
+  error: X,
 };
 
 export interface BadgeProps {
@@ -35,15 +45,14 @@ export function Badge({
   className = "",
   children,
 }: BadgeProps) {
+  const DefaultIcon = DEFAULT_BADGE_ICONS[variant];
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-2 py-0.5 text-helper font-semibold ${BADGE_CLASSES[variant]} ${className}`}
     >
-      {icon && (
-        <span className="inline-flex shrink-0 items-center" aria-hidden="true">
-          {icon}
-        </span>
-      )}
+      <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+        {icon ?? <DefaultIcon className="h-4 w-4" aria-hidden="true" />}
+      </span>
       <span>{children}</span>
     </span>
   );

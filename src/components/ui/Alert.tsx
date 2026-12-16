@@ -4,13 +4,13 @@ import { AlertTriangle, Check, Info, X } from "lucide-react";
 export type AlertVariant = "info" | "success" | "warning" | "error";
 
 const ALERT_STYLES: Record<AlertVariant, string> = {
-  info: "border-teal-300 bg-[var(--color-primary-soft)] text-[var(--color-ink)]",
+  info: "border-[var(--border-input)] bg-[var(--bg-sidebar)] text-[var(--text-primary)]",
   success:
-    "border-[var(--color-success-border)] bg-[var(--color-success-soft)] text-[var(--color-success-ink)]",
+    "border-[var(--success)] bg-[var(--success-soft)] text-[var(--success)]",
   warning:
-    "border-[var(--color-warning-border)] bg-[var(--color-warning-soft)] text-[var(--color-warning-ink)]",
+    "border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--warning)]",
   error:
-    "border-[var(--color-error-border)] bg-[var(--color-error-soft)] text-[var(--color-error-ink)]",
+    "border-[var(--error)] bg-[var(--error-soft)] text-[var(--error)]",
 };
 
 const ALERT_ICONS: Record<AlertVariant, typeof Info> = {

@@ -12,6 +12,8 @@ export {
   CardContent,
   CardHeader,
   CardTitle,
+  SectionCard,
+  StatCard,
   type CardProps,
   type CardTone,
 } from "./Card";

@@ -80,3 +80,62 @@ export function CardContent({
   return <div className={`mt-3 ${className}`}>{children}</div>;
 }
 
+export function SectionCard({
+  title,
+  subtitle,
+  action,
+  tone = "default",
+  className = "",
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  tone?: CardTone;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card tone={tone} className={className}>
+      <CardHeader>
+        <div className="min-w-0 flex-1">
+          <CardTitle>{title}</CardTitle>
+          {subtitle && (
+            <p className="mt-1 text-helper text-[var(--text-secondary)]">{subtitle}</p>
+          )}
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+export function StatCard({
+  label,
+  value,
+  subvalue,
+  tone = "subtle",
+  className = "",
+}: {
+  label: string;
+  value: ReactNode;
+  subvalue?: ReactNode;
+  tone?: CardTone;
+  className?: string;
+}) {
+  return (
+    <Card tone={tone} padding="sm" className={className}>
+      <p className="type-kpi-label text-[var(--text-secondary)]">{label}</p>
+      <p className="type-kpi-value mt-1 text-[var(--text-primary)]">
+        {value}
+        {subvalue && (
+          <span className="ml-1.5 text-helper font-normal text-[var(--text-secondary)] tabular-nums">
+            {subvalue}
+          </span>
+        )}
+      </p>
+    </Card>
+  );
+}
+

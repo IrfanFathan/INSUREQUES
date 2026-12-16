@@ -5,13 +5,13 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "border border-transparent bg-[var(--color-primary)] text-[var(--color-primary-ink)] hover:bg-[var(--color-primary-hover)] disabled:bg-slate-200 disabled:text-slate-600 disabled:border-slate-300",
+    "border border-transparent bg-[var(--action)] text-[var(--action-text)] hover:bg-[var(--action-hover)] disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]",
   secondary:
-    "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:bg-slate-100 disabled:text-slate-600 disabled:border-slate-300",
+    "border border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]",
   ghost:
-    "border border-transparent bg-transparent text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:text-slate-600",
+    "border border-transparent bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]",
   danger:
-    "border border-transparent bg-[var(--color-error)] text-white hover:bg-rose-800 disabled:bg-slate-200 disabled:text-slate-600",
+    "border border-transparent bg-[var(--error)] text-white hover:opacity-90 disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

@@ -186,7 +186,7 @@ export default function WrongBankPage() {
                 type="button"
                 disabled={index <= 0}
                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                className="min-h-[44px] rounded-md border border-slate-200 bg-white px-3 py-2 font-semibold disabled:opacity-40"
+                className="min-h-[44px] rounded-md border border-[var(--border-input)] bg-[var(--surface)] px-3 py-2 font-semibold text-[var(--text-primary)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
               >
                 Previous
               </button>
@@ -196,7 +196,7 @@ export default function WrongBankPage() {
                 onClick={() =>
                   setIndex((i) => Math.min(visibleItems.length - 1, i + 1))
                 }
-                className="min-h-[44px] rounded-md border border-slate-200 bg-white px-3 py-2 font-semibold disabled:opacity-40"
+                className="min-h-[44px] rounded-md border border-[var(--border-input)] bg-[var(--surface)] px-3 py-2 font-semibold text-[var(--text-primary)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
               >
                 Next
               </button>

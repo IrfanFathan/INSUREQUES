@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0f766e",
+  themeColor: "#1c1c1c",
 };
 
 export default function RootLayout({
@@ -70,19 +70,21 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${jetbrainsMono.variable} ${notoMalayalam.variable}`}
     >
-      <body className="min-h-screen bg-[var(--color-bg)] text-[var(--color-ink)] antialiased">
+      <body className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] antialiased">
         <a href="#main" className="skip-link">
           Skip to main content
         </a>
         <OfflineRegister />
-        <NavBar />
-        <main
-          id="main"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-4xl px-3 py-4 focus:outline-none sm:px-6 sm:py-6"
-        >
-          {children}
-        </main>
+        <div className="min-h-screen md:flex">
+          <NavBar />
+          <main
+            id="main"
+            tabIndex={-1}
+            className="min-w-0 flex-1 bg-[var(--bg-app)] p-4 focus:outline-none md:p-6"
+          >
+            <div className="mx-auto w-full max-w-4xl">{children}</div>
+          </main>
+        </div>
       </body>
     </html>
   );

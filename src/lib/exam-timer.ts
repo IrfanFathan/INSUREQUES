@@ -15,3 +15,4 @@ export function shouldAutoSubmitExam(input: ExamTimerGuardInput): boolean {
   }
   return input.secondsLeft <= 0;
 }
+

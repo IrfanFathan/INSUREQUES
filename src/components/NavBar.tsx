@@ -45,21 +45,24 @@ export function NavBar() {
   }, []);
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-4xl flex-col gap-1 px-3 py-1.5 sm:px-6">
-        <div className="flex items-center justify-between gap-2">
+    <header className="no-print sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] md:h-screen md:w-[185px] md:shrink-0 md:border-b-0 md:border-r">
+      <div className="mx-auto flex max-w-4xl flex-col gap-1 px-3 py-1.5 md:h-full md:gap-3 md:px-3 md:py-4">
+        <div className="flex items-center justify-between gap-2 md:flex-col md:items-start">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2 font-bold text-slate-900"
+            className="inline-flex min-h-[44px] items-center gap-2 font-bold text-[var(--text-primary)]"
           >
             <span
               lang="en"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-teal-700 text-helper font-bold text-white tabular-nums"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--action)] text-helper font-bold text-[var(--action-text)] tabular-nums"
             >
               IQ
             </span>
-            <span lang="en" className="text-sm sm:text-base">
-              InsureQues <span lang="ml" className="text-ml-body font-semibold text-teal-800">മലയാളം</span>
+            <span lang="en" className="text-sm">
+              InsureQues{" "}
+              <span lang="ml" className="text-ml-body font-semibold text-[var(--text-primary)]">
+                മലയാളം
+              </span>
             </span>
           </Link>
           <span
@@ -69,7 +72,7 @@ export function NavBar() {
             aria-live="polite"
             className={
               isOffline
-                ? "rounded-full bg-amber-100 px-2.5 py-1 text-helper font-medium text-amber-900"
+                ? "rounded-full border border-[var(--warning)] bg-[var(--warning-soft)] px-2.5 py-1 text-helper font-medium text-[var(--warning)]"
                 : "sr-only"
             }
           >
@@ -80,7 +83,7 @@ export function NavBar() {
         <nav
           lang="en"
           aria-label="Primary navigation"
-          className="-mx-1 flex flex-nowrap items-center gap-1 overflow-x-auto px-1 py-1 whitespace-nowrap"
+          className="-mx-1 flex flex-nowrap items-center gap-1 overflow-x-auto px-1 py-1 whitespace-nowrap md:mx-0 md:flex-col md:items-stretch md:overflow-visible md:px-0 md:py-0"
         >
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const active =
@@ -90,10 +93,10 @@ export function NavBar() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-helper font-medium transition-colors sm:text-sm ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] px-2.5 py-2 text-helper font-medium transition-colors duration-150 motion-reduce:transition-none sm:text-sm ${
                   active
-                    ? "bg-teal-700 font-semibold text-white"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "bg-[var(--action)] font-semibold text-[var(--action-text)]"
+                    : "text-[var(--text-primary)] hover:bg-[var(--surface)]"
                 }`}
               >
                 {Icon && <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />}

@@ -8,10 +8,10 @@ export interface ProgressBarProps {
 }
 
 const FILL_TONES = {
-  primary: "bg-[var(--color-primary)]",
-  success: "bg-[var(--color-success)]",
-  warning: "bg-[var(--color-warning)]",
-  error: "bg-[var(--color-error)]",
+  primary: "bg-[var(--chart-dark)]",
+  success: "bg-[var(--success)]",
+  warning: "bg-[var(--warning)]",
+  error: "bg-[var(--error)]",
 };
 
 export function ProgressBar({

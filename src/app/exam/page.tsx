@@ -421,10 +421,10 @@ export default function ExamPage() {
                   onClick={() =>
                     setAnswers((prev) => ({ ...prev, [currentQ.id]: key }))
                   }
-                  className={`flex min-h-[48px] w-full items-start justify-between gap-2 rounded-lg border p-3 text-left ${
+                  className={`flex min-h-[48px] w-full items-start justify-between gap-2 rounded-lg p-3 text-left transition-colors duration-150 motion-reduce:transition-none ${
                     isSelected
-                      ? "border-teal-700 bg-teal-50 text-teal-950 ring-2 ring-teal-700"
-                      : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
+                      ? "border-2 border-[var(--action)] bg-[var(--bg-sidebar)] font-medium text-[var(--text-primary)]"
+                      : "border border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
                   }`}
                 >
                   <div className="flex min-w-0 flex-1 items-start gap-2.5">
