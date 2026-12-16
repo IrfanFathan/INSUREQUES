@@ -1,0 +1,87 @@
+const CACHE_NAME = "insureques-v1";
+const APP_SHELL = [
+  "/",
+  "/practice",
+  "/exam",
+  "/wrong-bank",
+  "/progress",
+  "/search",
+  "/glossary",
+  "/source-issues",
+  "/manifest.json",
+  "/api/questions",
+  "/api/glossary",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") {
+    return;
+  }
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Never cache admin or answer-checking routes
+  if (url.pathname.startsWith("/api/admin") || url.pathname === "/api/answer") {
+    return;
+  }
+
+  // Cache-first for source page images and Next static chunks
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/api/page-image")
+  ) {
+    event.respondWith(
+      caches.match(req).then(
+        (cached) =>
+          cached ||
+          fetch(req).then((res) => {
+            if (res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+            }
+            return res;
+          })
+      )
+    );
+    return;
+  }
+
+  // Network-first with cache fallback for pages & read-only APIs
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
+  );
+});
+

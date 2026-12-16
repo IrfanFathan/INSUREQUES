@@ -1,0 +1,290 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { BookOpen, Columns2, Eye, Repeat } from "lucide-react";
+import { QuestionCard } from "@/components/QuestionCard";
+import { MISTAKE_TAGS, OPTION_INDEX_LABEL } from "@/lib/labels";
+import type {
+  GlossaryTerm,
+  MistakeTag,
+  OptionKey,
+  PublicQuestion,
+} from "@/lib/types";
+
+interface WrongBankItem {
+  question: PublicQuestion;
+  consecutiveCorrect: number;
+  intervalDays: number;
+  nextReviewAt: string;
+  dueNow: boolean;
+  lastWrongAt: string;
+  lastMistakeTag: MistakeTag | null;
+  lastSelectedOption: OptionKey | null;
+  confusedPair: {
+    first: { key: OptionKey; text: string };
+    second: { key: OptionKey; text: string };
+  } | null;
+  glossaryMatches: GlossaryTerm[];
+  pageImageUrl: string;
+}
+
+export default function WrongBankPage() {
+  const [items, setItems] = useState<WrongBankItem[]>([]);
+  const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
+  const [filterDue, setFilterDue] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  const loadBank = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [bankRes, glossRes] = await Promise.all([
+        fetch("/api/wrong-bank"),
+        fetch("/api/glossary"),
+      ]);
+      const bankData = await bankRes.json();
+      const glossData = await glossRes.json();
+      setItems(bankData.items ?? []);
+      setGlossary(glossData.terms ?? []);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBank();
+  }, [loadBank]);
+
+  const visibleItems = filterDue ? items.filter((i) => i.dueNow) : items;
+  const current = visibleItems[index] ?? null;
+
+  const mistakeLabel = (tag: MistakeTag | null) =>
+    MISTAKE_TAGS.find((t) => t.value === tag)?.label ?? "Untagged mistake";
+
+  return (
+    <div className="space-y-4">
+      <div lang="en" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Repeat className="h-5 w-5 text-rose-700" aria-hidden="true" />
+            <h1 className="text-lg font-bold text-slate-900 sm:text-xl">
+              Wrong-Answer Bank &amp; Mistake Review Queue
+            </h1>
+          </div>
+          <span className="text-helper font-medium text-slate-600 tabular-nums">
+            {items.length} in bank ({items.filter((i) => i.dueNow).length} due
+            now)
+          </span>
+        </div>
+
+        <p className="mt-1 text-helper text-slate-600">
+          Spaced repetition schedule: 1, 3, 7, 14 days. A question leaves the
+          bank after 2 correct reviews in a row.
+        </p>
+
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            aria-pressed={!filterDue}
+            onClick={() => {
+              setFilterDue(false);
+              setIndex(0);
+            }}
+            className={`min-h-[36px] rounded-lg border px-3 py-1 text-helper font-semibold tabular-nums ${
+              !filterDue
+                ? "border-teal-700 bg-teal-700 text-white"
+                : "border-slate-200 bg-slate-50 text-slate-700"
+            }`}
+          >
+            All in bank ({items.length})
+          </button>
+          <button
+            type="button"
+            aria-pressed={filterDue}
+            onClick={() => {
+              setFilterDue(true);
+              setIndex(0);
+            }}
+            className={`min-h-[36px] rounded-lg border px-3 py-1 text-helper font-semibold tabular-nums ${
+              filterDue
+                ? "border-teal-700 bg-teal-700 text-white"
+                : "border-slate-200 bg-slate-50 text-slate-700"
+            }`}
+          >
+            Due now ({items.filter((i) => i.dueNow).length})
+          </button>
+        </div>
+      </div>
+
+      {loading ? (
+        <div lang="en" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+          Loading wrong-answer bank...
+        </div>
+      ) : !current ? (
+        <div lang="en" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+          {filterDue
+            ? "No reviews due right now. Switch to 'All in bank' to practice ahead."
+            : "Your wrong-answer bank is empty!"}
+        </div>
+      ) : (
+        <>
+          <div lang="en" className="flex flex-wrap items-center justify-between gap-2 text-helper text-slate-600 tabular-nums">
+            <span>
+              Review {index + 1} of {visibleItems.length} • Interval:{" "}
+              <strong>{current.intervalDays}d</strong> • Streak:{" "}
+              <strong>{current.consecutiveCorrect}/2</strong>
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={index <= 0}
+                onClick={() => setIndex((i) => Math.max(0, i - 1))}
+                className="min-h-[34px] rounded-md border border-slate-200 bg-white px-3 py-1 font-semibold disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={index >= visibleItems.length - 1}
+                onClick={() =>
+                  setIndex((i) => Math.min(visibleItems.length - 1, i + 1))
+                }
+                className="min-h-[34px] rounded-md border border-slate-200 bg-white px-3 py-1 font-semibold disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+
+          {/* Mistake Review Fix Prompt */}
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+            <div lang="en" className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-helper font-bold uppercase tracking-wide text-amber-900">
+                Mistake Tag: {mistakeLabel(current.lastMistakeTag)}
+              </span>
+              <span className="text-helper text-amber-800 tabular-nums">
+                {current.dueNow
+                  ? "Due for review now"
+                  : `Scheduled: ${new Date(current.nextReviewAt).toLocaleDateString()}`}
+              </span>
+            </div>
+
+            {current.lastMistakeTag === "misread" && (
+              <div lang="en" className="mt-3 space-y-2">
+                <p className="flex items-center gap-1.5 text-helper font-semibold text-slate-800">
+                  <Eye className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                  <span>
+                    Fix prompt (Misread): inspect the original source page row
+                    carefully before answering again.
+                  </span>
+                </p>
+                <div className="overflow-x-auto rounded border border-amber-200 bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={current.pageImageUrl}
+                    alt={`Source row for ${current.question.id}`}
+                    className="h-auto w-full max-w-full"
+                  />
+                </div>
+              </div>
+            )}
+
+            {current.lastMistakeTag === "confused_options" &&
+              current.confusedPair && (
+                <div className="mt-3 space-y-2">
+                  <p lang="en" className="flex items-center gap-1.5 text-helper font-semibold text-slate-800">
+                    <Columns2
+                      className="h-4 w-4 text-amber-700"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Fix prompt (Confused two options): compare these two
+                      options side by side carefully.
+                    </span>
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {[current.confusedPair.first, current.confusedPair.second].map(
+                      (opt) => (
+                        <div
+                          key={opt.key}
+                          className="rounded-lg border border-amber-200 bg-white p-2.5 text-sm"
+                        >
+                          <p lang="en" className="text-helper font-bold text-slate-600 tabular-nums">
+                            Option {OPTION_INDEX_LABEL[opt.key]} (
+                            {opt.key.toUpperCase()})
+                          </p>
+                          <p lang="ml" className="mt-1 text-ml-body text-slate-900">
+                            {opt.text}
+                          </p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+            {current.lastMistakeTag === "didnt_know" && (
+              <div className="mt-3 space-y-2">
+                <p lang="en" className="flex items-center gap-1.5 text-helper font-semibold text-slate-800">
+                  <BookOpen
+                    className="h-4 w-4 text-amber-700"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Fix prompt (Didn&apos;t know it): review the key glossary
+                    terms in this question.
+                  </span>
+                </p>
+                {current.glossaryMatches.length > 0 ? (
+                  <div className="space-y-1.5">
+                    {current.glossaryMatches.map((term) => (
+                      <div
+                        key={term.id}
+                        className="rounded-lg border border-amber-200 bg-white p-2.5 text-helper"
+                      >
+                        <p lang="en" className="font-bold text-teal-900">{term.term}</p>
+                        <p lang="en" className="mt-0.5 text-slate-700">
+                          {term.en_definition}
+                        </p>
+                        <p lang="ml" className="mt-0.5 text-ml-body text-slate-800">
+                          {term.ml_definition}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p lang="en" className="text-helper text-slate-700">
+                    No glossary terms matched automatically — check the{" "}
+                    <a href="/glossary" className="underline">
+                      full Glossary
+                    </a>{" "}
+                    if needed.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {(!current.lastMistakeTag ||
+              current.lastMistakeTag === "careless") && (
+              <p lang="en" className="mt-2 text-helper text-slate-700">
+                Fix prompt: read all four options completely before submitting
+                your review attempt.
+              </p>
+            )}
+          </div>
+
+          <QuestionCard
+            question={current.question}
+            glossary={glossary}
+            mode="wrong_bank"
+            hasNext={index < visibleItems.length - 1}
+            onNext={() =>
+              setIndex((i) => Math.min(visibleItems.length - 1, i + 1))
+            }
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
