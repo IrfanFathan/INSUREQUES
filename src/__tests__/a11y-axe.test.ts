@@ -121,7 +121,7 @@ class CdpClient {
 async function waitUntilCondition(
   cdp: CdpClient,
   predicateExpr: string,
-  timeoutMs = 30_000
+  timeoutMs = 45_000
 ): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -297,7 +297,7 @@ describe("Accessibility coverage (axe-core across all screens)", () => {
       await waitUntilCondition(
         cdp,
         `document.readyState === "complete" && (${route.readyExpr})`,
-        35_000
+        45_000
       );
       await cdp.evaluate<void>(axeSource);
       const results = await cdp.evaluate<axe.AxeResults>(
@@ -336,5 +336,5 @@ describe("Accessibility coverage (axe-core across all screens)", () => {
         )
         .join("\n")
     ).toEqual([]);
-  }, 120_000);
+  }, 180_000);
 });

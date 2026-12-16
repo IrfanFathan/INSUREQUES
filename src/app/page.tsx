@@ -236,7 +236,7 @@ export default function HomePage() {
             <button
               type="submit"
               disabled={savingGoal}
-              className="min-h-[44px] rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-helper font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50"
+              className="min-h-[44px] rounded-md border border-[var(--border-input)] bg-[var(--surface)] px-4 py-2 text-helper font-semibold text-[var(--text-primary)] transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none hover:bg-[var(--bg-sidebar)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
             >
               {savingGoal ? "Saving..." : "Set"}
             </button>

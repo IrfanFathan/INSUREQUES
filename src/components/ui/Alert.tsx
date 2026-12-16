@@ -42,7 +42,7 @@ export function Alert({
   return (
     <div
       role={resolvedRole}
-      className={`flex items-start gap-2.5 rounded-[var(--radius-lg)] border p-3 text-sm ${ALERT_STYLES[variant]} ${className}`}
+      className={`flex items-start gap-2.5 rounded-[var(--radius-card)] border p-3 text-sm ${ALERT_STYLES[variant]} ${className}`}
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">

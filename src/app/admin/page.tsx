@@ -244,7 +244,7 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={loggingIn}
-              className="min-h-[44px] w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
+              className="min-h-[44px] w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none hover:bg-slate-800 disabled:cursor-not-allowed disabled:border disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
             >
               {loggingIn ? "Signing in..." : "Unlock Admin"}
             </button>

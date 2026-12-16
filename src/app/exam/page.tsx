@@ -421,7 +421,7 @@ export default function ExamPage() {
                   onClick={() =>
                     setAnswers((prev) => ({ ...prev, [currentQ.id]: key }))
                   }
-                  className={`flex min-h-[48px] w-full items-start justify-between gap-2 rounded-lg p-3 text-left transition-colors duration-150 motion-reduce:transition-none ${
+                  className={`flex min-h-[48px] w-full items-start justify-between gap-2 rounded-lg p-3 text-left transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none ${
                     isSelected
                       ? "border-2 border-[var(--action)] bg-[var(--bg-sidebar)] font-medium text-[var(--text-primary)]"
                       : "border border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
@@ -493,9 +493,9 @@ export default function ExamPage() {
                 aria-label={stateLabel}
                 aria-current={active ? "true" : undefined}
                 onClick={() => setCurrentIdx(idx)}
-                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded px-1.5 text-helper font-semibold tabular-nums ${
+                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded px-1.5 text-helper font-semibold tabular-nums transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none ${
                   active
-                    ? "bg-slate-900 text-white ring-2 ring-slate-900 ring-offset-1"
+                    ? "bg-[var(--action)] text-[var(--action-text)]"
                     : answered
                       ? "border border-teal-700 bg-teal-50 text-teal-950"
                       : "border border-slate-200 bg-slate-100 text-slate-700"

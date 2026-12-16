@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertTriangle, Check, Info, X } from "lucide-react";
+import { AlertTriangle, Check, Minus, X } from "lucide-react";
 
 export type BadgeVariant =
   | "neutral"
@@ -11,7 +11,7 @@ export type BadgeVariant =
 
 const BADGE_CLASSES: Record<BadgeVariant, string> = {
   neutral:
-    "border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[var(--text-primary)]",
+    "border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[var(--neutral-status)]",
   dark: "border border-transparent bg-[var(--action)] text-[var(--action-text)]",
   primary:
     "border border-[var(--border-input)] bg-[var(--bg-sidebar)] text-[var(--text-primary)]",
@@ -23,10 +23,10 @@ const BADGE_CLASSES: Record<BadgeVariant, string> = {
     "border border-[var(--error)] bg-[var(--error-soft)] text-[var(--error)]",
 };
 
-const DEFAULT_BADGE_ICONS: Record<BadgeVariant, typeof Info> = {
-  neutral: Info,
-  dark: Info,
-  primary: Info,
+const DEFAULT_BADGE_ICONS: Record<BadgeVariant, typeof Minus> = {
+  neutral: Minus,
+  dark: Minus,
+  primary: Minus,
   success: Check,
   warning: AlertTriangle,
   error: X,

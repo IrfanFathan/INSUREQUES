@@ -3,12 +3,12 @@ import type { HTMLAttributes, ReactNode } from "react";
 export type CardTone = "default" | "subtle" | "primary" | "warning" | "error";
 
 const TONE_CLASSES: Record<CardTone, string> = {
-  default: "border-[var(--color-border-subtle)] bg-[var(--color-surface)]",
+  default: "border-[var(--border-subtle)] bg-[var(--surface)]",
   subtle:
-    "border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)]",
-  primary: "border-[var(--color-primary-border)] bg-[var(--color-primary-soft)]",
-  warning: "border-[var(--color-warning-border)] bg-[var(--color-warning-soft)]",
-  error: "border-[var(--color-error-border)] bg-[var(--color-surface)]",
+    "border-[var(--border-subtle)] bg-[var(--bg-sidebar)]",
+  primary: "border-[var(--border-input)] bg-[var(--bg-sidebar)]",
+  warning: "border-[var(--warning)] bg-[var(--warning-soft)]",
+  error: "border-[var(--error)] bg-[var(--surface)]",
 };
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -18,8 +18,8 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const PADDING_CLASSES = {
-  sm: "p-3 sm:p-4",
-  md: "p-4 sm:p-5",
+  sm: "p-3",
+  md: "p-4",
   lg: "p-5 sm:p-6",
 };
 
@@ -32,7 +32,7 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-[var(--radius-xl)] border shadow-[var(--shadow-sm)] ${TONE_CLASSES[tone]} ${PADDING_CLASSES[padding]} ${className}`}
+      className={`rounded-[var(--radius-card)] border shadow-[var(--shadow-card)] ${TONE_CLASSES[tone]} ${PADDING_CLASSES[padding]} ${className}`}
       {...rest}
     >
       {children}
@@ -49,7 +49,7 @@ export function CardHeader({
 }) {
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-3 ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 ${className}`}
     >
       {children}
     </div>
@@ -64,7 +64,7 @@ export function CardTitle({
   children: ReactNode;
 }) {
   return (
-    <h2 className={`text-base font-bold text-[var(--color-ink)] ${className}`}>
+    <h2 className={`text-base font-bold text-[var(--text-primary)] ${className}`}>
       {children}
     </h2>
   );
@@ -99,7 +99,9 @@ export function SectionCard({
     <Card tone={tone} className={className}>
       <CardHeader>
         <div className="min-w-0 flex-1">
-          <CardTitle>{title}</CardTitle>
+          <h2 className="type-section-label text-[var(--text-secondary)]">
+            {title}
+          </h2>
           {subtitle && (
             <p className="mt-1 text-helper text-[var(--text-secondary)]">{subtitle}</p>
           )}
@@ -115,7 +117,7 @@ export function StatCard({
   label,
   value,
   subvalue,
-  tone = "subtle",
+  tone = "default",
   className = "",
 }: {
   label: string;
@@ -125,12 +127,12 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <Card tone={tone} padding="sm" className={className}>
+    <Card tone={tone} padding="md" className={className}>
       <p className="type-kpi-label text-[var(--text-secondary)]">{label}</p>
       <p className="type-kpi-value mt-1 text-[var(--text-primary)]">
         {value}
         {subvalue && (
-          <span className="ml-1.5 text-helper font-normal text-[var(--text-secondary)] tabular-nums">
+          <span className="ml-1.5 text-helper font-normal text-[var(--text-muted)] tabular-nums">
             {subvalue}
           </span>
         )}

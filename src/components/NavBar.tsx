@@ -83,7 +83,7 @@ export function NavBar() {
         <nav
           lang="en"
           aria-label="Primary navigation"
-          className="-mx-1 flex flex-nowrap items-center gap-1 overflow-x-auto px-1 py-1 whitespace-nowrap md:mx-0 md:flex-col md:items-stretch md:overflow-visible md:px-0 md:py-0"
+          className="-mx-1.5 flex flex-nowrap items-center gap-1 overflow-x-auto px-1.5 py-1.5 whitespace-nowrap md:mx-0 md:flex-col md:items-stretch md:overflow-visible md:px-0 md:py-0"
         >
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const active =
@@ -93,7 +93,7 @@ export function NavBar() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] px-2.5 py-2 text-helper font-medium transition-colors duration-150 motion-reduce:transition-none sm:text-sm ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] px-2.5 py-2 text-helper font-medium transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none sm:text-sm ${
                   active
                     ? "bg-[var(--action)] font-semibold text-[var(--action-text)]"
                     : "text-[var(--text-primary)] hover:bg-[var(--surface)]"

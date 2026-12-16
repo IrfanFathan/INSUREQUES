@@ -9,7 +9,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     "border border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]",
   ghost:
-    "border border-transparent bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]",
+    "border border-transparent bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]",
   danger:
     "border border-transparent bg-[var(--error)] text-white hover:opacity-90 disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]",
 };
@@ -33,7 +33,7 @@ export function buttonClasses({
 } = {}): string {
   return [
     "inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-semibold",
-    "transition-colors duration-150 motion-reduce:transition-none",
+    "transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none",
     "disabled:cursor-not-allowed",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
@@ -70,6 +70,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
+      aria-disabled={disabled || loading || undefined}
       aria-busy={loading || undefined}
       className={buttonClasses({ variant, size, fullWidth, className })}
       {...rest}

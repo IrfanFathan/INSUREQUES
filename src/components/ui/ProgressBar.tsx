@@ -8,7 +8,7 @@ export interface ProgressBarProps {
 }
 
 const FILL_TONES = {
-  primary: "bg-[var(--chart-dark)]",
+  primary: "bg-[var(--action)]",
   success: "bg-[var(--success)]",
   warning: "bg-[var(--warning)]",
   error: "bg-[var(--error)]",
@@ -28,10 +28,10 @@ export function ProgressBar({
 
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <div className="flex items-center justify-between gap-2 text-helper font-semibold text-[var(--color-ink-muted)]">
+      <div className="flex items-center justify-between gap-2 text-helper font-semibold text-[var(--text-secondary)]">
         <span>{label}</span>
         {showValue && (
-          <span className="tabular-nums text-[var(--color-ink)]">{pct}%</span>
+          <span className="tabular-nums text-[var(--text-primary)]">{pct}%</span>
         )}
       </div>
       <div
@@ -40,10 +40,10 @@ export function ProgressBar({
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={safeMax}
-        className="h-2.5 w-full overflow-hidden rounded-[var(--radius-full)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)]"
+        className="h-2.5 w-full overflow-hidden rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--border-subtle)]"
       >
         <div
-          className={`h-full rounded-[var(--radius-full)] transition-[width] duration-150 motion-reduce:transition-none ${FILL_TONES[tone]}`}
+          className={`h-full rounded-[var(--radius-pill)] transition-[width] duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none ${FILL_TONES[tone]}`}
           style={{ width: `${pct}%` }}
         />
       </div>

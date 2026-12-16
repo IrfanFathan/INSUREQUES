@@ -488,7 +488,7 @@ export function QuestionCard({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setConfidence(opt.value)}
-                className={`min-h-[44px] rounded-lg border px-2 py-2 text-helper font-semibold transition-colors duration-150 motion-reduce:transition-none sm:text-sm ${
+                className={`min-h-[44px] rounded-lg border px-2 py-2 text-helper font-semibold transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none sm:text-sm ${
                   active
                     ? "border-2 border-[var(--action)] bg-[var(--bg-sidebar)] text-[var(--text-primary)]"
                     : "border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
@@ -538,7 +538,7 @@ export function QuestionCard({
               disabled={Boolean(feedback)}
               aria-pressed={isSelected}
               onClick={() => setSelected(key)}
-              className={`flex min-h-[48px] w-full items-start justify-between gap-2 rounded-lg p-3 text-left transition-colors duration-150 motion-reduce:transition-none ${containerStyle}`}
+              className={`flex min-h-[48px] w-full items-start justify-between gap-2 rounded-lg p-3 text-left transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none ${containerStyle}`}
             >
               <div className="flex min-w-0 flex-1 items-start gap-2.5">
                 <span
@@ -676,7 +676,7 @@ export function QuestionCard({
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleMistakeTag(tag.value)}
-                      className={`min-h-[44px] rounded-md border px-3 py-2 text-helper font-medium transition-colors ${
+                      className={`min-h-[44px] rounded-md border px-3 py-2 text-helper font-medium transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none ${
                         active
                           ? "border-rose-700 bg-rose-700 text-white"
                           : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
