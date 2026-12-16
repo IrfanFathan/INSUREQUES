@@ -10,6 +10,12 @@ import {
   Upload,
 } from "lucide-react";
 import { MISTAKE_TAGS } from "@/lib/labels";
+import {
+  ConfidenceAccuracyChart,
+  MistakeTagsChart,
+  RangeAccuracyChart,
+  TopicAccuracyChart,
+} from "@/components/ProgressCharts";
 import type { ProgressReport } from "@/lib/progress";
 import { formatLocalDate } from "@/lib/streak";
 
@@ -131,7 +137,7 @@ export default function ProgressPage() {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-helper font-semibold text-slate-800 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-helper font-semibold text-slate-800 hover:bg-slate-50"
           >
             <Download className="h-5 w-5" aria-hidden="true" />
             <span>Export JSON</span>
@@ -214,7 +220,7 @@ export default function ProgressPage() {
                 <Link
                   lang="en"
                   href={`/practice?id=${item.questionId}`}
-                  className="shrink-0 rounded-md bg-slate-900 px-3 py-1.5 text-helper font-semibold text-white hover:bg-slate-800"
+                  className="inline-flex min-h-[44px] shrink-0 items-center rounded-md bg-slate-900 px-3 py-2 text-helper font-semibold text-white hover:bg-slate-800"
                 >
                   Review
                 </Link>
@@ -249,96 +255,14 @@ export default function ProgressPage() {
 
       {/* Accuracy by Confidence & Mistake Tags */}
       <div lang="en" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-900">
-            Accuracy by Confidence Level
-          </h2>
-          <div className="mt-3 space-y-2">
-            {report.byConfidence.map((c) => (
-              <div
-                key={c.confidence}
-                className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-helper sm:text-sm"
-              >
-                <span className="font-medium capitalize text-slate-800">
-                  {c.confidence}
-                </span>
-                <span className="font-semibold text-slate-900 tabular-nums">
-                  {c.correct}/{c.total} ({c.accuracyPct}%)
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-900">
-            Mistake Tag Breakdown
-          </h2>
-          {report.mistakeCounts.length === 0 ? (
-            <p className="mt-3 text-helper text-slate-600">
-              No mistake tags recorded yet.
-            </p>
-          ) : (
-            <div className="mt-3 space-y-2">
-              {report.mistakeCounts.map((m) => (
-                <div
-                  key={m.tag}
-                  className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-helper sm:text-sm"
-                >
-                  <span className="font-medium text-slate-800">
-                    {tagLabel(m.tag)}
-                  </span>
-                  <span className="font-semibold text-slate-900 tabular-nums">
-                    {m.count}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <ConfidenceAccuracyChart byConfidence={report.byConfidence} />
+        <MistakeTagsChart mistakeCounts={report.mistakeCounts} />
       </div>
 
       {/* Accuracy by Range & Topic */}
       <div lang="en" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-900">
-            Accuracy by Question Range
-          </h2>
-          <div className="mt-3 space-y-2">
-            {report.byRange.map((r) => (
-              <div
-                key={r.label}
-                className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-helper sm:text-sm"
-              >
-                <span className="font-medium text-slate-800 tabular-nums">{r.label}</span>
-                <span className="font-semibold text-slate-900 tabular-nums">
-                  {r.correct}/{r.attempted} ({r.accuracyPct}%)
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-900">
-            Accuracy by Topic
-          </h2>
-          <div className="mt-3 space-y-2">
-            {report.byTopic.map((t) => (
-              <div
-                key={t.topic}
-                className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-helper sm:text-sm"
-              >
-                <span className="font-medium text-slate-800 tabular-nums">
-                  {t.label} ({t.totalQuestions})
-                </span>
-                <span className="font-semibold text-slate-900 tabular-nums">
-                  {t.correct}/{t.attempted} ({t.accuracyPct}%)
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <RangeAccuracyChart byRange={report.byRange} />
+        <TopicAccuracyChart byTopic={report.byTopic} />
       </div>
 
       {/* Unsure topic tags for admin review */}
