@@ -29,6 +29,7 @@ import type {
 } from "@/lib/types";
 import { BilingualText } from "./BilingualText";
 import { MalayalamTextWithGlossary } from "./MalayalamTextWithGlossary";
+import { Button } from "./ui/Button";
 
 export interface SubmissionFeedback {
   attemptId: number;
@@ -334,7 +335,7 @@ export function QuestionCard({
           <span className="rounded-md bg-slate-100 px-2 py-0.5 text-helper text-slate-700 tabular-nums">
             Page {question.source_page}
           </span>
-          <span className="rounded-md bg-teal-50 px-2 py-0.5 text-helper font-medium text-teal-800">
+          <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-2 py-0.5 text-helper font-medium text-[var(--text-primary)]">
             {TOPIC_LABELS[question.topic]}
             {question.topic_unsure ? " (unsure)" : ""}
           </span>
@@ -387,15 +388,6 @@ export function QuestionCard({
       {bookmarkError && (
         <p lang="en" role="alert" className="mt-2 text-helper font-medium text-rose-700">
           {bookmarkError}
-        </p>
-      )}
-
-      {/* Malayalam TTS voice hint when unavailable */}
-      {hasMalayalamVoice === false && (
-        <p lang="en" className="mt-2 text-helper text-slate-500">
-          Read-aloud unavailable: no Malayalam (<code>ml-IN</code>) speech voice
-          is installed on this device. Install a Malayalam voice in your OS or
-          Android Text-to-Speech settings to enable audio playback.
         </p>
       )}
 
@@ -474,6 +466,15 @@ export function QuestionCard({
         />
       </div>
 
+      {/* Malayalam TTS voice hint when unavailable (placed below question so question is read first) */}
+      {hasMalayalamVoice === false && (
+        <p lang="en" className="mt-2 text-helper text-[var(--text-muted)]">
+          Read-aloud unavailable: no Malayalam (<code>ml-IN</code>) speech voice
+          is installed on this device. Install a Malayalam voice in your OS or
+          Android Text-to-Speech settings to enable audio playback.
+        </p>
+      )}
+
       {/* Confidence selector (before submit) */}
       <fieldset lang="en" className="mt-4" disabled={Boolean(feedback)}>
         <legend className="text-helper font-semibold uppercase tracking-wide text-slate-600">
@@ -488,13 +489,16 @@ export function QuestionCard({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setConfidence(opt.value)}
-                className={`min-h-[44px] rounded-lg border px-2 py-2 text-helper font-semibold transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none sm:text-sm ${
+                className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-helper font-semibold transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none disabled:cursor-not-allowed sm:text-sm ${
                   active
-                    ? "border-2 border-[var(--action)] bg-[var(--bg-sidebar)] text-[var(--text-primary)]"
+                    ? "border-[var(--action)] bg-[var(--action)] text-[var(--action-text)] hover:bg-[var(--action-hover)]"
                     : "border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
                 }`}
               >
-                {opt.label}
+                {active && (
+                  <Check className="h-5 w-5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{opt.label}</span>
               </button>
             );
           })}
@@ -585,22 +589,22 @@ export function QuestionCard({
           <code>N</code> next
         </p>
         <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-          <button
-            type="button"
+          <Button
+            variant="primary"
             disabled={!selected || submitting || Boolean(feedback)}
             onClick={handleSubmit}
-            className="min-h-[44px] flex-1 rounded-lg bg-[var(--action)] px-5 py-2 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)] disabled:cursor-not-allowed disabled:border disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)] sm:flex-none"
+            className="flex-1 sm:flex-none"
           >
             {submitting ? "Checking..." : "Submit Answer"}
-          </button>
+          </Button>
           {hasNext && onNext && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={onNext}
-              className="min-h-[44px] flex-1 rounded-lg bg-[var(--action)] px-5 py-2 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)] sm:flex-none"
+              className="flex-1 sm:flex-none"
             >
               Next Question (N)
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -710,7 +714,7 @@ export function QuestionCard({
               <button
                 type="button"
                 onClick={() => setShowFullPage((v) => !v)}
-                className="inline-flex min-h-[44px] items-center px-2 text-helper font-semibold text-teal-700 underline"
+                className="inline-flex min-h-[44px] items-center px-2 text-helper font-semibold text-[var(--text-primary)] underline hover:text-[var(--action-hover)]"
               >
                 {showFullPage ? "Show question row crop" : "Show full page"}
               </button>

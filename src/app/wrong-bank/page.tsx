@@ -99,10 +99,10 @@ export default function WrongBankPage() {
               setFilterDue(false);
               setIndex(0);
             }}
-            className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold tabular-nums ${
+            className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none tabular-nums ${
               !filterDue
-                ? "border-teal-700 bg-teal-700 text-white"
-                : "border-slate-200 bg-slate-50 text-slate-700"
+                ? "border-[var(--action)] bg-[var(--action)] text-[var(--action-text)] hover:bg-[var(--action-hover)]"
+                : "border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
             }`}
           >
             All in bank ({items.length})
@@ -114,10 +114,10 @@ export default function WrongBankPage() {
               setFilterDue(true);
               setIndex(0);
             }}
-            className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold tabular-nums ${
+            className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none tabular-nums ${
               filterDue
-                ? "border-teal-700 bg-teal-700 text-white"
-                : "border-slate-200 bg-slate-50 text-slate-700"
+                ? "border-[var(--action)] bg-[var(--action)] text-[var(--action-text)] hover:bg-[var(--action-hover)]"
+                : "border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
             }`}
           >
             Due now ({items.filter((i) => i.dueNow).length})
@@ -170,14 +170,14 @@ export default function WrongBankPage() {
                   setFilterDue(false);
                   setIndex(0);
                 }}
-                className="min-h-[44px] rounded-lg bg-teal-700 px-4 py-2 text-helper font-semibold text-white hover:bg-teal-800"
+                className="min-h-[44px] rounded-lg bg-[var(--action)] px-4 py-2 text-helper font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
               >
                 View all in bank
               </button>
             ) : (
               <Link
                 href="/practice"
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-teal-700 px-4 py-2 text-helper font-semibold text-white hover:bg-teal-800"
+                className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--action)] px-4 py-2 text-helper font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
               >
                 Go to Practice
               </Link>

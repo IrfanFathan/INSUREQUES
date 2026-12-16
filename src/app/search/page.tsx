@@ -109,13 +109,13 @@ export default function SearchPage() {
                   <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700 tabular-nums">
                     Page {q.source_page}
                   </span>
-                  <span className="rounded bg-teal-50 px-2 py-0.5 text-teal-800">
+                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-2 py-0.5 text-[var(--text-primary)]">
                     {TOPIC_LABELS[q.topic]}
                   </span>
                 </div>
                 <Link
                   href={`/practice?id=${q.id}`}
-                  className="inline-flex min-h-[44px] items-center rounded-md bg-teal-700 px-3 py-2 text-helper font-semibold text-white hover:bg-teal-800"
+                  className="inline-flex min-h-[44px] items-center rounded-md bg-[var(--action)] px-3 py-2 text-helper font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
                 >
                   Open in Practice
                 </Link>

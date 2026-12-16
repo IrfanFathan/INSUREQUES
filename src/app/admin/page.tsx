@@ -258,7 +258,7 @@ export default function AdminPage() {
     <div className="space-y-4">
       <div lang="en" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <Shield className="h-4 w-4 text-teal-700" aria-hidden="true" />
+          <Shield className="h-4 w-4 text-[var(--text-primary)]" aria-hidden="true" />
           <h1 className="text-xl font-bold text-slate-900">Admin Panel</h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -273,10 +273,10 @@ export default function AdminPage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold tabular-nums ${
+              className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none tabular-nums ${
                 tab === t.id
-                  ? "border-teal-700 bg-teal-700 text-white"
-                  : "border-slate-200 bg-slate-50 text-slate-700"
+                  ? "border-[var(--action)] bg-[var(--action)] text-[var(--action-text)] hover:bg-[var(--action-hover)]"
+                  : "border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
               }`}
             >
               {t.label}
@@ -339,7 +339,7 @@ export default function AdminPage() {
                           rep.status === "open" ? "resolved" : "open"
                         )
                       }
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded bg-teal-700 px-3 py-2 text-helper font-semibold text-white"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded bg-[var(--action)] px-3 py-2 text-helper font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
                     >
                       <Check className="h-5 w-5" aria-hidden="true" />
                       <span>
@@ -534,7 +534,7 @@ export default function AdminPage() {
           <button
             type="submit"
             lang="en"
-            className="min-h-[44px] rounded-lg bg-teal-700 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            className="min-h-[44px] rounded-lg bg-[var(--action)] px-5 py-2 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
           >
             Save Override (SQLite Only — JSON Never Modified)
           </button>
@@ -568,7 +568,7 @@ export default function AdminPage() {
           )}
           <button
             type="submit"
-            className="min-h-[44px] rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            className="min-h-[44px] rounded-lg bg-[var(--action)] px-4 py-2 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
           >
             Save Glossary File
           </button>

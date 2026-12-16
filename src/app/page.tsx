@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
+  AlertTriangle,
   ArrowRight,
   Check,
   Flame,
@@ -12,6 +13,7 @@ import {
   Target,
   Timer,
 } from "lucide-react";
+import { DailyGoalStatus } from "@/components/DailyGoalStatus";
 import type { ProgressReport } from "@/lib/progress";
 import { formatLocalDate } from "@/lib/streak";
 
@@ -114,7 +116,10 @@ export default function HomePage() {
                 : "Malayalam Insurance Exam Prep"}
             </h1>
             <p className="text-helper text-slate-600">
-              <Link href="/login" className="underline hover:text-slate-900">
+              <Link
+                href="/login"
+                className="relative inline-block underline before:absolute before:inset-x-0 before:top-1/2 before:h-[44px] before:-translate-y-1/2 before:content-[''] hover:text-slate-900"
+              >
                 {learnerName
                   ? "Change local study nickname (stored on this device only)"
                   : "Set local study nickname (stored on this device only)"}
@@ -143,7 +148,7 @@ export default function HomePage() {
           ) : (
             <Link
               href={`/practice?id=${report.continueQuestionId}`}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 tabular-nums"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--action)] px-5 py-2.5 text-sm font-semibold text-[var(--action-text)] shadow-sm transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none hover:bg-[var(--action-hover)] tabular-nums"
             >
               <span>Continue ({report.continueQuestionId})</span>
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
@@ -169,35 +174,44 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <p className="text-helper font-medium text-slate-600">Usable Pool</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3">
+              <p className="text-helper font-medium text-[var(--text-secondary)]">Usable Pool</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">
                 {report.totalUsable}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <p className="text-helper font-medium text-slate-600">Attempted</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3">
+              <p className="text-helper font-medium text-[var(--text-secondary)]">Attempted</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">
                 {report.attemptedDistinct}
-                <span className="ml-1 text-helper font-normal text-slate-500 tabular-nums">
+                <span className="ml-1 text-helper font-normal text-[var(--text-muted)] tabular-nums">
                   / {report.totalUsable}
                 </span>
               </p>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <p className="text-helper font-medium text-slate-600">Correct %</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-700 tabular-nums">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3">
+              <p className="text-helper font-medium text-[var(--text-secondary)]">Correct %</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--success)] tabular-nums">
                 {report.accuracyPct}%
               </p>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <p className="text-helper font-medium text-slate-600">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3">
+              <p className="text-helper font-medium text-[var(--text-secondary)]">
                 Wrong-Answer Bank
               </p>
-              <p className="mt-1 text-2xl font-bold text-rose-700 tabular-nums">
-                {report.wrongBankCount}
+              <p
+                className={`mt-1 flex flex-wrap items-center gap-1.5 text-2xl font-bold tabular-nums ${
+                  report.wrongBankCount > 0
+                    ? "text-[var(--error)]"
+                    : "text-[var(--text-primary)]"
+                }`}
+              >
+                {report.wrongBankCount > 0 && (
+                  <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{report.wrongBankCount}</span>
                 {report.dueWrongBankCount > 0 && (
-                  <span className="ml-1.5 text-helper font-medium text-rose-600 tabular-nums">
+                  <span className="text-helper font-medium text-[var(--text-secondary)] tabular-nums">
                     ({report.dueWrongBankCount} due)
                   </span>
                 )}
@@ -265,13 +279,14 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
-              <Target className="h-4 w-4 text-teal-700" aria-hidden="true" />
-              <div>
-                <p className="text-helper text-slate-600">Today&apos;s Progress</p>
-                <p className="text-lg font-bold text-slate-900 tabular-nums">
-                  {report.streak.todayCount} / {report.streak.dailyGoal}
-                </p>
+            <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] p-3">
+              <Target className="h-4 w-4 shrink-0 text-[var(--text-primary)]" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-helper text-[var(--text-secondary)]">Today&apos;s Progress</p>
+                <DailyGoalStatus
+                  todayCount={report.streak.todayCount}
+                  dailyGoal={report.streak.dailyGoal}
+                />
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
@@ -305,9 +320,9 @@ export default function HomePage() {
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Link
           href="/practice"
-          className="flex min-h-[44px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-600"
+          className="flex min-h-[44px] items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none hover:border-[var(--focus)]"
         >
-          <Layers className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" aria-hidden="true" />
+          <Layers className="mt-0.5 h-5 w-5 shrink-0 text-[var(--text-primary)]" aria-hidden="true" />
           <div>
             <h3 className="font-semibold text-slate-900">Practice Mode</h3>
             <p className="mt-0.5 text-helper text-slate-600">
@@ -319,10 +334,10 @@ export default function HomePage() {
 
         <Link
           href="/exam"
-          className="flex min-h-[44px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-600"
+          className="flex min-h-[44px] items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none hover:border-[var(--focus)]"
         >
           <Timer
-            className="mt-0.5 h-5 w-5 shrink-0 text-teal-700"
+            className="mt-0.5 h-5 w-5 shrink-0 text-[var(--text-primary)]"
             aria-hidden="true"
           />
           <div>
@@ -336,9 +351,9 @@ export default function HomePage() {
 
         <Link
           href="/wrong-bank"
-          className="flex min-h-[44px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-600"
+          className="flex min-h-[44px] items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none hover:border-[var(--focus)]"
         >
-          <Repeat className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
+          <Repeat className="mt-0.5 h-5 w-5 shrink-0 text-[var(--text-primary)]" aria-hidden="true" />
           <div>
             <h3 className="font-semibold text-slate-900">
               Wrong-Answer Bank &amp; Mistake Queue
@@ -352,7 +367,7 @@ export default function HomePage() {
 
         <Link
           href="/practice?saved=1"
-          className="flex min-h-[44px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-600"
+          className="flex min-h-[44px] items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none hover:border-[var(--focus)]"
         >
           <Star
             className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"

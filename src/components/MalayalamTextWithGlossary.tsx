@@ -155,7 +155,7 @@ export function MalayalamTextWithGlossary({
               type="button"
               onClick={handleClose}
               aria-label="Close glossary definition"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-slate-600 hover:bg-teal-100"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-slate-600 hover:bg-[var(--bg-sidebar)]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   BarChart3,
+  BookOpen,
   Home,
   Layers,
   Repeat,
@@ -15,15 +16,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-const NAV_ITEMS: Array<{ href: string; label: string; icon?: LucideIcon }> = [
+export const NAV_ITEMS: Array<{ href: string; label: string; icon: LucideIcon }> = [
   { href: "/", label: "Home", icon: Home },
   { href: "/practice", label: "Practice", icon: Layers },
   { href: "/exam", label: "Exam", icon: Timer },
-  { href: "/wrong-bank", label: "Review", icon: Repeat },
+  { href: "/wrong-bank", label: "Wrong-Answer Bank", icon: Repeat },
   { href: "/progress", label: "Progress", icon: BarChart3 },
   { href: "/search", label: "Search", icon: Search },
-  { href: "/glossary", label: "Glossary" },
-  { href: "/source-issues", label: "Issues", icon: AlertTriangle },
+  { href: "/glossary", label: "Glossary", icon: BookOpen },
+  { href: "/source-issues", label: "Source Issues", icon: AlertTriangle },
   { href: "/admin", label: "Admin", icon: Shield },
 ];
 
@@ -93,13 +94,13 @@ export function NavBar() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] px-2.5 py-2 text-helper font-medium transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none sm:text-sm ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap md:whitespace-normal md:leading-tight rounded-[var(--radius-control)] px-2.5 py-2 text-helper font-medium transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none sm:text-sm ${
                   active
                     ? "bg-[var(--action)] font-semibold text-[var(--action-text)]"
                     : "text-[var(--text-primary)] hover:bg-[var(--surface)]"
                 }`}
               >
-                {Icon && <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />}
+                <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
                 <span>{label}</span>
               </Link>
             );

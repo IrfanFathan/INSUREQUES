@@ -142,7 +142,7 @@ export default function ExamPage() {
             </div>
             <div className="rounded-lg bg-slate-50 p-3">
               <p className="text-helper text-slate-600">Accuracy</p>
-              <p className="mt-1 text-2xl font-bold text-teal-700 tabular-nums">
+              <p className="mt-1 text-2xl font-bold text-[var(--success)] tabular-nums">
                 {result.accuracyPct}%
               </p>
             </div>
@@ -167,7 +167,7 @@ export default function ExamPage() {
                 setExamId(null);
                 setResult(null);
               }}
-              className="min-h-[44px] rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+              className="min-h-[44px] rounded-lg bg-[var(--action)] px-4 py-2 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
             >
               Start Another Exam
             </button>
@@ -273,10 +273,10 @@ export default function ExamPage() {
                     setQuestionCount(cnt);
                     setTimeLimitMinutes(cnt === 25 ? 30 : cnt === 50 ? 60 : 120);
                   }}
-                  className={`min-h-[44px] rounded-lg border px-4 py-2 text-sm font-semibold tabular-nums ${
+                  className={`min-h-[44px] rounded-lg border px-4 py-2 text-sm font-semibold transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none tabular-nums ${
                     questionCount === cnt
-                      ? "border-teal-700 bg-teal-700 text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-800"
+                      ? "border-[var(--action)] bg-[var(--action)] text-[var(--action-text)] hover:bg-[var(--action-hover)]"
+                      : "border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
                   }`}
                 >
                   {cnt} Questions
@@ -328,7 +328,7 @@ export default function ExamPage() {
             type="button"
             disabled={starting}
             onClick={startExam}
-            className="min-h-[44px] rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:border disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
+            className="min-h-[44px] rounded-lg border border-transparent bg-[var(--action)] px-6 py-2.5 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
           >
             {starting ? "Generating Exam..." : "Start Timed Exam"}
           </button>
@@ -369,7 +369,7 @@ export default function ExamPage() {
             type="button"
             disabled={submitting}
             onClick={finishExam}
-            className="min-h-[44px] rounded-md bg-teal-700 px-4 py-2 text-helper font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:border disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
+            className="min-h-[44px] rounded-md border border-transparent bg-[var(--action)] px-4 py-2 text-helper font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
           >
             {submitting ? "Submitting..." : "Finish & Grade"}
           </button>
@@ -497,8 +497,8 @@ export default function ExamPage() {
                   active
                     ? "bg-[var(--action)] text-[var(--action-text)]"
                     : answered
-                      ? "border border-teal-700 bg-teal-50 text-teal-950"
-                      : "border border-slate-200 bg-slate-100 text-slate-700"
+                      ? "border border-[var(--success)] bg-[var(--success-soft)] text-[var(--success)]"
+                      : "border border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)]"
                 }`}
               >
                 <span>{idx + 1}</span>

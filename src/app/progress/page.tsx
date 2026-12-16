@@ -231,9 +231,9 @@ export default function ProgressPage() {
       </section>
 
       {/* Study Plan Suggestions */}
-      <section lang="en" className="rounded-xl border border-teal-200 bg-teal-50/50 p-4 shadow-sm sm:p-5">
+      <section lang="en" className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
         <div className="flex items-center gap-2">
-          <Compass className="h-4 w-4 text-teal-800" aria-hidden="true" />
+          <Compass className="h-4 w-4 text-[var(--text-primary)]" aria-hidden="true" />
           <h2 className="text-base font-bold text-slate-900">
             Suggested Next 3 Topics to Study
           </h2>
@@ -242,9 +242,9 @@ export default function ProgressPage() {
           {report.studyPlan.map((item, idx) => (
             <li
               key={item.topic}
-              className="rounded-lg border border-teal-100 bg-white p-3"
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3"
             >
-              <p className="text-sm font-bold text-teal-900 tabular-nums">
+              <p className="text-sm font-bold text-[var(--text-primary)] tabular-nums">
                 {idx + 1}. {item.label}
               </p>
               <p className="mt-0.5 text-helper text-slate-700">{item.reason}</p>

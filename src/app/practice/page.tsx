@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { QuestionCard } from "@/components/QuestionCard";
+import { Button } from "@/components/ui/Button";
 import { ALL_TOPICS, TOPIC_LABELS } from "@/lib/labels";
 import type { GlossaryTerm, PublicQuestion, TopicId } from "@/lib/types";
 
@@ -115,10 +116,10 @@ function PracticeContent() {
               type="button"
               aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
-              className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold sm:text-sm ${
+              className={`min-h-[44px] rounded-lg border px-3 py-2 text-helper font-semibold transition-colors duration-150 ease-[var(--ease-standard)] motion-reduce:transition-none sm:text-sm ${
                 mode === m.id
-                  ? "border-teal-700 bg-teal-700 text-white"
-                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  ? "border-[var(--action)] bg-[var(--action)] text-[var(--action-text)] hover:bg-[var(--action-hover)]"
+                  : "border-[var(--border-input)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
               }`}
             >
               {m.label}
@@ -219,24 +220,24 @@ function PracticeContent() {
               Question {index + 1} of {questions.length}
             </span>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={index <= 0}
                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                className="min-h-[44px] rounded-md border border-[var(--border-input)] bg-[var(--surface)] px-3 py-2 text-helper font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
               >
                 Previous
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={index >= questions.length - 1}
                 onClick={() =>
                   setIndex((i) => Math.min(questions.length - 1, i + 1))
                 }
-                className="min-h-[44px] rounded-md border border-[var(--border-input)] bg-[var(--surface)] px-3 py-2 text-helper font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
               >
                 Next
-              </button>
+              </Button>
             </div>
           </div>
 
