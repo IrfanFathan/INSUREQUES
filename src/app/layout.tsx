@@ -71,13 +71,13 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} ${notoMalayalam.variable}`}
     >
       <body className="min-h-screen bg-[var(--color-bg)] text-[var(--color-ink)] antialiased">
-        <a href="#main-content" className="skip-link">
+        <a href="#main" className="skip-link">
           Skip to main content
         </a>
         <OfflineRegister />
         <NavBar />
         <main
-          id="main-content"
+          id="main"
           tabIndex={-1}
           className="mx-auto w-full max-w-4xl px-3 py-4 focus:outline-none sm:px-6 sm:py-6"
         >

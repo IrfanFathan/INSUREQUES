@@ -5,15 +5,7 @@ import { flushOfflineQueue } from "@/lib/offline-queue";
 
 export function OfflineRegister() {
   useEffect(() => {
-    const indicator = document.getElementById("offline-indicator");
     const updateStatus = () => {
-      if (indicator) {
-        if (navigator.onLine) {
-          indicator.classList.add("hidden");
-        } else {
-          indicator.classList.remove("hidden");
-        }
-      }
       if (navigator.onLine) {
         void flushOfflineQueue();
       }
