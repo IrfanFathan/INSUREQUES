@@ -178,6 +178,50 @@ textarea:focus-visible,
   top: 0.75rem;
 }
 
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes badgePop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.anim-card-enter {
+  animation: cardEnter 280ms var(--ease-standard) both;
+}
+
+.anim-hero-float {
+  animation: heroFloat 4.5s ease-in-out infinite;
+}
+
+.anim-success-badge {
+  animation: badgePop 260ms var(--ease-standard) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -186,6 +230,13 @@ textarea:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .anim-card-enter,
+  .anim-hero-float,
+  .anim-success-badge {
+    animation: none !important;
+    transform: none !important;
   }
 }
 

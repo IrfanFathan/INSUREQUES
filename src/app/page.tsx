@@ -23,6 +23,15 @@ export default function HomePage() {
   const [savingGoal, setSavingGoal] = useState(false);
   const [goalStatus, setGoalStatus] = useState<string | null>(null);
   const [goalError, setGoalError] = useState<string | null>(null);
+  const [learnerName, setLearnerName] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      setLearnerName(window.localStorage.getItem("insureques_learner_name"));
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
   const loadProgress = useCallback(async () => {
     setLoading(true);
@@ -100,8 +109,17 @@ export default function HomePage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5">
             <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-              Malayalam Insurance Exam Prep
+              {learnerName
+                ? `Malayalam Insurance Exam Prep — ${learnerName}`
+                : "Malayalam Insurance Exam Prep"}
             </h1>
+            <p className="text-helper text-slate-600">
+              <Link href="/login" className="underline hover:text-slate-900">
+                {learnerName
+                  ? "Change local study nickname (stored on this device only)"
+                  : "Set local study nickname (stored on this device only)"}
+              </Link>
+            </p>
             {loading || !report ? (
               <p className="max-w-xl text-sm text-slate-600">
                 Loading your question pool and study progress...

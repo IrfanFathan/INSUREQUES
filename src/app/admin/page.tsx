@@ -190,46 +190,67 @@ export default function AdminPage() {
 
   if (!authed) {
     return (
-      <section lang="en" className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-2">
-          <Lock className="h-4 w-4 text-slate-800" aria-hidden="true" />
-          <h1 className="text-lg font-bold text-slate-900">Admin Sign In</h1>
-        </div>
-        <p className="mt-1 text-helper text-slate-600">
-          Enter the password configured in the <code>ADMIN_PASSWORD</code>{" "}
-          environment variable.
-        </p>
-        <form onSubmit={handleLogin} className="mt-4 space-y-3">
-          <div>
-            <label
-              htmlFor="admin-password-input"
-              className="block text-helper font-semibold text-slate-700"
-            >
-              Admin password
-            </label>
-            <input
-              id="admin-password-input"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Admin password"
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+      <div
+        lang="en"
+        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-6"
+        style={{
+          backgroundImage: "url('/brand/login-pattern.webp')",
+          backgroundRepeat: "repeat",
+          backgroundSize: "320px 320px",
+        }}
+      >
+        <section className="anim-card-enter mx-auto max-w-md rounded-xl border border-slate-200 bg-white/95 p-6 shadow-sm backdrop-blur-sm">
+          <div className="mb-4 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/login-hero.webp"
+              srcSet="/brand/login-hero-400.webp 400w, /brand/login-hero.webp 1344w"
+              sizes="(max-width: 640px) 400px, 420px"
+              alt=""
+              aria-hidden="true"
+              className="anim-hero-float h-auto w-full object-cover"
             />
           </div>
-          {authError && (
-            <p role="alert" className="text-helper font-medium text-rose-700">
-              {authError}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={loggingIn}
-            className="min-h-[44px] w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
-          >
-            {loggingIn ? "Signing in..." : "Unlock Admin"}
-          </button>
-        </form>
-      </section>
+          <div className="flex items-center gap-2">
+            <Lock className="h-4 w-4 text-slate-800" aria-hidden="true" />
+            <h1 className="text-lg font-bold text-slate-900">Admin Sign In</h1>
+          </div>
+          <p className="mt-1 text-helper text-slate-600">
+            Enter the password configured in the <code>ADMIN_PASSWORD</code>{" "}
+            environment variable.
+          </p>
+          <form onSubmit={handleLogin} className="mt-4 space-y-3">
+            <div>
+              <label
+                htmlFor="admin-password-input"
+                className="block text-helper font-semibold text-slate-700"
+              >
+                Admin password
+              </label>
+              <input
+                id="admin-password-input"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Admin password"
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            {authError && (
+              <p role="alert" className="text-helper font-medium text-rose-700">
+                {authError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={loggingIn}
+              className="min-h-[44px] w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-[var(--bg-app)] disabled:text-[var(--text-muted)]"
+            >
+              {loggingIn ? "Signing in..." : "Unlock Admin"}
+            </button>
+          </form>
+        </section>
+      </div>
     );
   }
 

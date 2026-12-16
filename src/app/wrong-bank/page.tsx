@@ -146,6 +146,17 @@ export default function WrongBankPage() {
         </div>
       ) : !current ? (
         <div lang="en" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+          {items.length === 0 && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src="/brand/welcome-empty.webp"
+              srcSet="/brand/welcome-empty-400.webp 400w, /brand/welcome-empty.webp 1152w"
+              sizes="(max-width: 640px) 220px, 280px"
+              alt=""
+              aria-hidden="true"
+              className="mx-auto mb-4 h-auto w-56 rounded-lg object-contain"
+            />
+          )}
           <p>
             {filterDue
               ? "No reviews due right now. Switch to 'All in bank' to practice ahead."

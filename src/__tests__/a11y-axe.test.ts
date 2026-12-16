@@ -178,6 +178,11 @@ const ROUTES_TO_AUDIT = [
     path: "/admin",
     readyExpr: `document.body.innerText.includes("Admin Sign In")`,
   },
+  {
+    name: "Learner login",
+    path: "/login",
+    readyExpr: `document.body.innerText.includes("Learner Name")`,
+  },
 ] as const;
 
 describe("Accessibility coverage (axe-core across all screens)", () => {

@@ -8,7 +8,16 @@ const APP_SHELL = [
   "/search",
   "/glossary",
   "/source-issues",
+  "/login",
   "/manifest.json",
+  "/brand/login-hero.webp",
+  "/brand/login-hero-400.webp",
+  "/brand/login-pattern.webp",
+  "/brand/login-pattern-400.webp",
+  "/brand/welcome-empty.webp",
+  "/brand/welcome-empty-400.webp",
+  "/brand/success-badge.webp",
+  "/brand/success-badge-400.webp",
   "/api/questions",
   "/api/glossary",
 ];
@@ -50,10 +59,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for source page images and Next static chunks
+  // Cache-first for source page images, brand images, and Next static chunks
   if (
     url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/api/page-image")
+    url.pathname.startsWith("/api/page-image") ||
+    url.pathname.startsWith("/brand/")
   ) {
     event.respondWith(
       caches.match(req).then(
