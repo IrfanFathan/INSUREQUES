@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { LEGACY_USER_ID } from "./db";
 import { getMergedQuestionById } from "./questions";
 import { computeNextSrsState } from "./srs";
 import { formatLocalDate, isValidLocalDate } from "./streak";
@@ -23,6 +24,7 @@ export const VALID_MISTAKE_TAGS = new Set<MistakeTag>([
 ]);
 
 export interface SubmitAnswerInput {
+  userId?: string;
   questionId: string;
   selectedOption: OptionKey;
   confidence: ConfidenceLevel;
@@ -90,6 +92,7 @@ export function submitAnswer(
     );
   }
 
+  const userId = input.userId ?? LEGACY_USER_ID;
   const now = input.now ?? new Date();
   const nowIso = now.toISOString();
   const localDate =
@@ -104,10 +107,11 @@ export function submitAnswer(
     const insertAttempt = db
       .prepare(
         `INSERT INTO attempts
-          (question_id, selected_option, is_correct, confidence, mistake_tag, mode, exam_id, time_spent_ms, local_date, created_at)
-         VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`
+          (user_id, question_id, selected_option, is_correct, confidence, mistake_tag, mode, exam_id, time_spent_ms, local_date, created_at)
+         VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`
       )
       .run(
+        userId,
         questionId,
         input.selectedOption,
         isCorrect ? 1 : 0,
@@ -120,16 +124,16 @@ export function submitAnswer(
       );
 
     db.prepare(
-      `INSERT INTO daily_activity (local_date, attempts_count)
-       VALUES (?, 1)
-       ON CONFLICT(local_date) DO UPDATE SET attempts_count = attempts_count + 1`
-    ).run(localDate);
+      `INSERT INTO daily_activity (user_id, local_date, attempts_count)
+       VALUES (?, ?, 1)
+       ON CONFLICT(user_id, local_date) DO UPDATE SET attempts_count = attempts_count + 1`
+    ).run(userId, localDate);
 
     const existingBank = db
       .prepare(
-        `SELECT consecutive_correct, interval_days FROM wrong_bank WHERE question_id = ?`
+        `SELECT consecutive_correct, interval_days FROM wrong_bank WHERE user_id = ? AND question_id = ?`
       )
-      .get(questionId) as
+      .get(userId, questionId) as
       | { consecutive_correct: number; interval_days: number }
       | undefined;
 
@@ -155,9 +159,9 @@ export function submitAnswer(
 
       db.prepare(
         `INSERT INTO wrong_bank
-          (question_id, consecutive_correct, interval_days, next_review_at, last_wrong_at, last_mistake_tag, last_selected_option, confused_with_option, updated_at)
-         VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)
-         ON CONFLICT(question_id) DO UPDATE SET
+          (user_id, question_id, consecutive_correct, interval_days, next_review_at, last_wrong_at, last_mistake_tag, last_selected_option, confused_with_option, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)
+         ON CONFLICT(user_id, question_id) DO UPDATE SET
            consecutive_correct = excluded.consecutive_correct,
            interval_days = excluded.interval_days,
            next_review_at = excluded.next_review_at,
@@ -166,6 +170,7 @@ export function submitAnswer(
            confused_with_option = excluded.confused_with_option,
            updated_at = excluded.updated_at`
       ).run(
+        userId,
         questionId,
         next.consecutiveCorrect,
         next.intervalDays,
@@ -194,9 +199,9 @@ export function submitAnswer(
       );
 
       if (next.removed) {
-        db.prepare(`DELETE FROM wrong_bank WHERE question_id = ?`).run(
-          questionId
-        );
+        db.prepare(
+          `DELETE FROM wrong_bank WHERE user_id = ? AND question_id = ?`
+        ).run(userId, questionId);
         wrongBankStatus = {
           inBank: false,
           removed: true,
@@ -208,12 +213,13 @@ export function submitAnswer(
         db.prepare(
           `UPDATE wrong_bank
            SET consecutive_correct = ?, interval_days = ?, next_review_at = ?, updated_at = ?
-           WHERE question_id = ?`
+           WHERE user_id = ? AND question_id = ?`
         ).run(
           next.consecutiveCorrect,
           next.intervalDays,
           next.nextReviewAt,
           nowIso,
+          userId,
           questionId
         );
         wrongBankStatus = {
@@ -253,6 +259,7 @@ export function submitAnswer(
 export function tagMistake(
   db: Database.Database,
   input: {
+    userId?: string;
     attemptId: number;
     questionId: string;
     mistakeTag: MistakeTag;
@@ -262,11 +269,11 @@ export function tagMistake(
   if (!VALID_MISTAKE_TAGS.has(input.mistakeTag)) {
     throw new AnswerValidationError("Invalid mistakeTag", 400);
   }
+  const userId = input.userId ?? LEGACY_USER_ID;
   const nowIso = new Date().toISOString();
-  db.prepare(`UPDATE attempts SET mistake_tag = ? WHERE id = ?`).run(
-    input.mistakeTag,
-    input.attemptId
-  );
+  db.prepare(
+    `UPDATE attempts SET mistake_tag = ? WHERE id = ? AND user_id = ?`
+  ).run(input.mistakeTag, input.attemptId, userId);
 
   if (
     input.confusedWithOption &&
@@ -275,14 +282,20 @@ export function tagMistake(
     db.prepare(
       `UPDATE wrong_bank
        SET last_mistake_tag = ?, confused_with_option = ?, updated_at = ?
-       WHERE question_id = ?`
-    ).run(input.mistakeTag, input.confusedWithOption, nowIso, input.questionId);
+       WHERE user_id = ? AND question_id = ?`
+    ).run(
+      input.mistakeTag,
+      input.confusedWithOption,
+      nowIso,
+      userId,
+      input.questionId
+    );
   } else {
     db.prepare(
       `UPDATE wrong_bank
        SET last_mistake_tag = ?, updated_at = ?
-       WHERE question_id = ?`
-    ).run(input.mistakeTag, nowIso, input.questionId);
+       WHERE user_id = ? AND question_id = ?`
+    ).run(input.mistakeTag, nowIso, userId, input.questionId);
   }
 }
 

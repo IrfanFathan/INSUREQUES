@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthorizedAdminRequest } from "@/lib/admin-auth";
+import { getSessionFromRequest } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getAllQuestionIdsSet, getMergedQuestions } from "@/lib/questions";
 
@@ -52,6 +53,11 @@ export async function GET(request: Request): Promise<NextResponse> {
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
+    const db = getDb();
+    const session = getSessionFromRequest(db, request);
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const body = await request.json();
     const questionId = String(body.questionId ?? "").trim().toUpperCase();
     const note = String(body.note ?? "").trim();
@@ -69,14 +75,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const db = getDb();
     const nowIso = new Date().toISOString();
     const res = db
       .prepare(
-        `INSERT INTO reports (question_id, note, status, created_at)
-         VALUES (?, ?, 'open', ?)`
+        `INSERT INTO reports (user_id, question_id, note, status, created_at)
+         VALUES (?, ?, ?, 'open', ?)`
       )
-      .run(questionId, note, nowIso);
+      .run(session.user.id, questionId, note, nowIso);
 
     return NextResponse.json({
       ok: true,

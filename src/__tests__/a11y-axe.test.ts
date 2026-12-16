@@ -129,10 +129,30 @@ async function waitUntilCondition(
     if (ok) return;
     await new Promise((r) => setTimeout(r, 200));
   }
-  throw new Error(`Timed out waiting for condition: ${predicateExpr}`);
+  const snap = await cdp
+    .evaluate<{ href: string; text: string }>(
+      `({ href: location.href, text: (document.body?.innerText || "").slice(0, 300) })`
+    )
+    .catch(() => ({ href: "unknown", text: "" }));
+  throw new Error(
+    `Timed out waiting for condition: ${predicateExpr} (at ${snap.href}, text=${JSON.stringify(snap.text)})`
+  );
 }
 
-const ROUTES_TO_AUDIT = [
+const PUBLIC_ROUTES_TO_AUDIT = [
+  {
+    name: "Learner login",
+    path: "/login",
+    readyExpr: `document.body.innerText.includes("Log in to InsureQues")`,
+  },
+  {
+    name: "Learner signup",
+    path: "/signup",
+    readyExpr: `document.body.innerText.includes("Create Account")`,
+  },
+] as const;
+
+const PROTECTED_ROUTES_TO_AUDIT = [
   {
     name: "Home",
     path: "/",
@@ -178,11 +198,6 @@ const ROUTES_TO_AUDIT = [
     path: "/admin",
     readyExpr: `document.body.innerText.includes("Admin Sign In")`,
   },
-  {
-    name: "Learner login",
-    path: "/login",
-    readyExpr: `document.body.innerText.includes("Learner Name")`,
-  },
 ] as const;
 
 describe("Accessibility coverage (axe-core across all screens)", () => {
@@ -218,7 +233,7 @@ describe("Accessibility coverage (axe-core across all screens)", () => {
       }
     );
 
-    await waitForHttpOk(`${baseUrl}/api/progress?localDate=2026-12-16`, 45_000);
+    await waitForHttpOk(`${baseUrl}/login`, 45_000);
 
     chromeProc = spawn(
       "google-chrome",
@@ -292,15 +307,17 @@ describe("Accessibility coverage (axe-core across all screens)", () => {
       elements: string[];
     }> = [];
 
-    for (const route of ROUTES_TO_AUDIT) {
-      await cdp.send("Page.navigate", { url: `${baseUrl}${route.path}` });
+    const auditRoute = async (
+      route: (typeof PUBLIC_ROUTES_TO_AUDIT)[number] | (typeof PROTECTED_ROUTES_TO_AUDIT)[number]
+    ) => {
+      await cdp!.send("Page.navigate", { url: `${baseUrl}${route.path}` });
       await waitUntilCondition(
-        cdp,
+        cdp!,
         `document.readyState === "complete" && (${route.readyExpr})`,
         45_000
       );
-      await cdp.evaluate<void>(axeSource);
-      const results = await cdp.evaluate<axe.AxeResults>(
+      await cdp!.evaluate<void>(axeSource);
+      const results = await cdp!.evaluate<axe.AxeResults>(
         `window.axe.run(document, { resultTypes: ["violations"] })`
       );
 
@@ -323,6 +340,29 @@ describe("Accessibility coverage (axe-core across all screens)", () => {
           }
         }
       }
+    };
+
+    // Audit public routes while logged out
+    for (const route of PUBLIC_ROUTES_TO_AUDIT) {
+      await auditRoute(route);
+    }
+
+    // Create an authenticated learner session in Chrome before auditing protected routes
+    await cdp.evaluate<void>(`(async () => {
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName: "Axe Tester",
+          email: "axe@example.com",
+          password: "axe-password-123",
+        }),
+      });
+      if (!res.ok) throw new Error("Signup failed in axe test: " + res.status);
+    })()`);
+
+    for (const route of PROTECTED_ROUTES_TO_AUDIT) {
+      await auditRoute(route);
     }
 
     console.info(summaryLines.join("\n"));

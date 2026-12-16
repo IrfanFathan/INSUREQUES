@@ -1,53 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
 
-export const LEARNER_NAME_KEY = "insureques_learner_name";
-
-export default function LearnerLoginPage() {
-  const [name, setName] = useState("");
-  const [savedName, setSavedName] = useState<string | null>(null);
+export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    try {
-      const existing = window.localStorage.getItem(LEARNER_NAME_KEY);
-      if (existing) {
-        setName(existing);
-        setSavedName(existing);
-      }
-    } catch {
-      // Ignore storage access failures in restricted environments
-    }
-  }, []);
-
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setErrorMsg("Please enter a name or nickname to save on this device.");
-      return;
-    }
     setErrorMsg(null);
-    try {
-      window.localStorage.setItem(LEARNER_NAME_KEY, trimmed);
-    } catch {
-      setErrorMsg("Unable to save to localStorage on this browser.");
-      return;
-    }
-    setSavedName(trimmed);
-  }
+    setLoading(true);
 
-  function handleClear() {
-    setErrorMsg(null);
-    setName("");
-    setSavedName(null);
     try {
-      window.localStorage.removeItem(LEARNER_NAME_KEY);
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setErrorMsg(data.error ?? "Invalid email or password.");
+        setLoading(false);
+        return;
+      }
+
+      window.location.assign("/");
     } catch {
-      // Ignore storage removal errors
+      setErrorMsg("Network error while signing in. Please try again.");
+      setLoading(false);
     }
   }
 
@@ -61,13 +46,13 @@ export default function LearnerLoginPage() {
         backgroundSize: "320px 320px",
       }}
     >
-      <div className="anim-card-enter mx-auto max-w-lg rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 p-5 shadow-sm backdrop-blur-sm sm:p-6">
+      <div className="anim-card-enter mx-auto max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 p-5 shadow-sm backdrop-blur-sm sm:p-6">
         <div className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/login-hero.webp"
             srcSet="/brand/login-hero-400.webp 400w, /brand/login-hero.webp 1344w"
-            sizes="(max-width: 640px) 400px, 512px"
+            sizes="(max-width: 640px) 400px, 448px"
             alt=""
             aria-hidden="true"
             className="anim-hero-float h-auto w-full object-cover"
@@ -75,29 +60,48 @@ export default function LearnerLoginPage() {
         </div>
 
         <h1 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
-          Learner Name
+          Log in to InsureQues
         </h1>
         <p className="mt-1 text-helper text-[var(--text-secondary)]">
-          Your name or nickname is stored on this device only. Progress is not
-          synced across devices unless exported as a JSON backup on the Progress
-          page.
+          Sign in with your account email and password to sync your practice
+          history, bookmarks, and mock exams.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3" noValidate>
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           <div>
             <label
-              htmlFor="learner-name-input"
+              htmlFor="login-email"
               className="block text-helper font-semibold text-[var(--text-primary)]"
             >
-              Name or nickname (stored on this device only)
+              Email
             </label>
             <input
-              id="learner-name-input"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Ananya"
-              autoComplete="nickname"
+              id="login-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border-input)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="login-password"
+              className="block text-helper font-semibold text-[var(--text-primary)]"
+            >
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
               className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border-input)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
             />
           </div>
@@ -111,57 +115,21 @@ export default function LearnerLoginPage() {
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="submit"
-              className="min-h-[44px] flex-1 rounded-lg bg-[var(--action)] px-4 py-2 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
-            >
-              Save Name on This Device
-            </button>
-            {savedName && (
-              <button
-                type="button"
-                onClick={handleClear}
-                className="min-h-[44px] rounded-lg border border-[var(--border-input)] bg-[var(--surface)] px-4 py-2 text-helper font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]"
-              >
-                Clear
-              </button>
-            )}
-          </div>
+          <Button type="submit" variant="primary" fullWidth loading={loading}>
+            {loading ? "Signing in..." : "Log in"}
+          </Button>
         </form>
 
-        {savedName && (
-          <div
-            role="status"
-            className="mt-4 flex items-center gap-3 rounded-lg border border-[var(--success)] bg-[var(--success-soft)] p-3 text-sm text-[var(--text-primary)]"
+        <p className="mt-4 text-center text-helper text-[var(--text-secondary)]">
+          New to InsureQues?{" "}
+          <Link
+            href="/signup"
+            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--text-primary)] underline hover:text-[var(--action-hover)]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/success-badge-400.webp"
-              alt=""
-              aria-hidden="true"
-              className="anim-success-badge h-11 w-11 shrink-0 rounded-full object-cover"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 font-semibold text-[var(--success)]">
-                <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Saved locally for {savedName}</span>
-              </p>
-              <p className="text-helper text-[var(--text-secondary)]">
-                Stored on this device only. Export a backup on Progress to move
-                between devices.
-              </p>
-            </div>
-            <Link
-              href="/"
-              className="inline-flex min-h-[44px] shrink-0 items-center rounded-md bg-[var(--action)] px-3 py-2 text-helper font-semibold text-[var(--action-text)] hover:bg-[var(--action-hover)]"
-            >
-              Study Home
-            </Link>
-          </div>
-        )}
+            Create an account
+          </Link>
+        </p>
       </div>
     </div>
   );
 }
-

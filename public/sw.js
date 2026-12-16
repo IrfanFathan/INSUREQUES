@@ -9,6 +9,7 @@ const APP_SHELL = [
   "/glossary",
   "/source-issues",
   "/login",
+  "/signup",
   "/manifest.json",
   "/brand/login-hero.webp",
   "/brand/login-hero-400.webp",
@@ -54,8 +55,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Never cache admin or answer-checking routes
-  if (url.pathname.startsWith("/api/admin") || url.pathname === "/api/answer") {
+  // Never cache admin, auth, or user-scoped mutation/data routes
+  if (
+    url.pathname.startsWith("/api/admin") ||
+    url.pathname.startsWith("/api/auth") ||
+    url.pathname === "/api/answer" ||
+    url.pathname.startsWith("/api/attempt") ||
+    url.pathname.startsWith("/api/progress") ||
+    url.pathname.startsWith("/api/bookmarks") ||
+    url.pathname.startsWith("/api/exams") ||
+    url.pathname.startsWith("/api/reports") ||
+    url.pathname.startsWith("/api/settings") ||
+    url.pathname.startsWith("/api/wrong-bank")
+  ) {
     return;
   }
 

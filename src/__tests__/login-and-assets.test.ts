@@ -5,35 +5,53 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import postcss from "postcss";
 import tailwindcss from "@tailwindcss/postcss";
-import LearnerLoginPage from "@/app/login/page";
+import LoginPage from "@/app/login/page";
+import SignupPage from "@/app/signup/page";
 import { loadRawQuestions } from "@/lib/questions";
 
 (globalThis as { React?: typeof React }).React = React;
 
-describe("Step 3.10: Learner login, reduced-motion, assets & integrity", () => {
-  it("renders learner login form with visible label, local-storage notice, no account phrasing, and alert support", () => {
-    const html = renderToStaticMarkup(React.createElement(LearnerLoginPage));
-    expect(html).toContain("<label");
-    expect(html).toContain('for="learner-name-input"');
-    expect(html).toContain("stored on this device only");
-    expect(html).toContain("not synced across devices unless exported");
-    expect(html.toLowerCase()).not.toContain("account");
+describe("Step 3.10 & Accounts: login/signup forms, reduced-motion, assets & integrity", () => {
+  it("renders login and signup forms with visible labels, autocomplete attributes, loading support, and alert support", () => {
+    const loginHtml = renderToStaticMarkup(React.createElement(LoginPage));
+    expect(loginHtml).toContain("<label");
+    expect(loginHtml).toContain('for="login-email"');
+    expect(loginHtml).toContain('for="login-password"');
+    expect(loginHtml).toContain('autoComplete="email"');
+    expect(loginHtml).toContain('autoComplete="current-password"');
+    expect(loginHtml).not.toContain("stored on this device only");
+
+    const signupHtml = renderToStaticMarkup(React.createElement(SignupPage));
+    expect(signupHtml).toContain("<label");
+    expect(signupHtml).toContain('for="signup-display-name"');
+    expect(signupHtml).toContain('for="signup-email"');
+    expect(signupHtml).toContain('for="signup-password"');
+    expect(signupHtml).toContain('autoComplete="name"');
+    expect(signupHtml).toContain('autoComplete="email"');
+    expect(signupHtml).toContain('autoComplete="new-password"');
 
     const loginSrc = fs.readFileSync(
       path.join(process.cwd(), "src/app/login/page.tsx"),
       "utf8"
     );
+    const signupSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/app/signup/page.tsx"),
+      "utf8"
+    );
     expect(loginSrc).toContain('role="alert"');
-    expect(loginSrc).toContain('role="status"');
+    expect(signupSrc).toContain('role="alert"');
+    expect(loginSrc).toContain("loading={loading}");
+    expect(signupSrc).toContain("loading={loading}");
   });
 
-  it("caches all four brand assets and /login in public/sw.js and disables animations under prefers-reduced-motion", async () => {
+  it("caches all four brand assets, /login, and /signup in public/sw.js and disables animations under prefers-reduced-motion", async () => {
     const swSrc = fs.readFileSync(
       path.join(process.cwd(), "public/sw.js"),
       "utf8"
     );
     for (const asset of [
       "/login",
+      "/signup",
       "/brand/login-hero.webp",
       "/brand/login-pattern.webp",
       "/brand/welcome-empty.webp",

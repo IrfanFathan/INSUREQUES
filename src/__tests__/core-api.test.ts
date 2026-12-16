@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type Database from "better-sqlite3";
-import { createDb, resetDbForTests } from "@/lib/db";
+import { createSession } from "@/lib/auth";
+import { createDb, LEGACY_USER_ID, resetDbForTests } from "@/lib/db";
 import {
   clearQuestionCachesForTests,
   getMergedQuestions,
@@ -103,11 +104,16 @@ describe("Phase 2 Steps 1-2: Data loader, pools, answer API & SRS", () => {
   it("checks answers correctly, handles wrong and unknown question IDs", async () => {
     const rawQ1 = loadRawQuestions().find((q) => q.id === "Q001")!;
     const wrongOpt = rawQ1.correct_answer === "a" ? "b" : "a";
+    const { rawToken } = createSession(db, LEGACY_USER_ID);
+    const cookieHeader = `iq_session=${rawToken}`;
 
     const okRes = await postAnswerRoute(
       new Request("http://localhost:3000/api/answer", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieHeader,
+        },
         body: JSON.stringify({
           questionId: "Q001",
           selectedOption: rawQ1.correct_answer,
@@ -125,7 +131,10 @@ describe("Phase 2 Steps 1-2: Data loader, pools, answer API & SRS", () => {
     const badRes = await postAnswerRoute(
       new Request("http://localhost:3000/api/answer", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieHeader,
+        },
         body: JSON.stringify({
           questionId: "Q001",
           selectedOption: wrongOpt,
@@ -144,7 +153,10 @@ describe("Phase 2 Steps 1-2: Data loader, pools, answer API & SRS", () => {
     const unknownRes = await postAnswerRoute(
       new Request("http://localhost:3000/api/answer", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieHeader,
+        },
         body: JSON.stringify({
           questionId: "Q999",
           selectedOption: "a",

@@ -1,8 +1,9 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getExamPublic } from "@/lib/exam";
 import { OPTION_INDEX_LABEL, OPTION_KEYS } from "@/lib/labels";
 import { buildPrintablePaperChunks } from "@/lib/print";
+import { getServerSession } from "@/lib/server-session";
 import { PrintTriggerButton } from "@/components/PrintTriggerButton";
 
 export const dynamic = "force-dynamic";
@@ -12,9 +13,13 @@ export default async function PrintExamPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const session = await getServerSession();
+  if (!session) {
+    redirect("/login");
+  }
   const { id } = await params;
   const db = getDb();
-  const data = getExamPublic(db, id);
+  const data = getExamPublic(db, id, session.user.id);
   if (!data) {
     notFound();
   }

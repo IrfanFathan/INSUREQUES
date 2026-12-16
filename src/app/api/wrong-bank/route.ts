@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSessionFromRequest } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { findGlossaryMatchesInText, loadGlossary } from "@/lib/glossary";
 import { getMergedQuestions, toPublicQuestion } from "@/lib/questions";
@@ -17,20 +18,25 @@ interface WrongBankRow {
   confused_with_option: OptionKey | null;
 }
 
-export async function GET(): Promise<NextResponse> {
+export async function GET(request: Request): Promise<NextResponse> {
   const db = getDb();
+  const session = getSessionFromRequest(db, request);
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const rows = db
     .prepare(
       `SELECT question_id, consecutive_correct, interval_days, next_review_at,
               last_wrong_at, last_mistake_tag, last_selected_option, confused_with_option
        FROM wrong_bank
+       WHERE user_id = ?
        ORDER BY next_review_at ASC, last_wrong_at DESC`
     )
-    .all() as WrongBankRow[];
+    .all(session.user.id) as WrongBankRow[];
 
   const bookmarkRows = db
-    .prepare(`SELECT question_id FROM bookmarks`)
-    .all() as { question_id: string }[];
+    .prepare(`SELECT question_id FROM bookmarks WHERE user_id = ?`)
+    .all(session.user.id) as { question_id: string }[];
   const bookmarkedIds = new Set(bookmarkRows.map((r) => r.question_id));
 
   const merged = getMergedQuestions(db, { includeExcluded: false });

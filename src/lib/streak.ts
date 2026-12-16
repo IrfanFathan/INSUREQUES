@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { LEGACY_USER_ID } from "./constants";
 
 export function formatLocalDate(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -79,21 +80,28 @@ export function computeStreaksFromActiveDates(
 
 export function getStreakSummary(
   db: Database.Database,
-  todayDate: string = formatLocalDate()
+  todayDate: string = formatLocalDate(),
+  userId: string = LEGACY_USER_ID
 ): StreakSummary {
   const goalRow = db
-    .prepare(`SELECT value FROM user_settings WHERE key = 'daily_goal'`)
-    .get() as { value: string } | undefined;
+    .prepare(
+      `SELECT value FROM user_settings WHERE user_id = ? AND key = 'daily_goal'`
+    )
+    .get(userId) as { value: string } | undefined;
   const dailyGoal = Math.max(1, Number.parseInt(goalRow?.value ?? "10", 10) || 10);
 
   const todayRow = db
-    .prepare(`SELECT attempts_count FROM daily_activity WHERE local_date = ?`)
-    .get(todayDate) as { attempts_count: number } | undefined;
+    .prepare(
+      `SELECT attempts_count FROM daily_activity WHERE user_id = ? AND local_date = ?`
+    )
+    .get(userId, todayDate) as { attempts_count: number } | undefined;
   const todayCount = todayRow?.attempts_count ?? 0;
 
   const activeRows = db
-    .prepare(`SELECT local_date FROM daily_activity WHERE attempts_count > 0`)
-    .all() as { local_date: string }[];
+    .prepare(
+      `SELECT local_date FROM daily_activity WHERE user_id = ? AND attempts_count > 0`
+    )
+    .all(userId) as { local_date: string }[];
 
   const { currentStreak, longestStreak } = computeStreaksFromActiveDates(
     activeRows.map((r) => r.local_date),

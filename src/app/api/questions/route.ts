@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSessionFromRequest } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import {
   getMergedQuestions,
@@ -36,9 +37,12 @@ export async function GET(request: Request): Promise<NextResponse> {
   const end = endParam ? Number.parseInt(endParam, 10) : undefined;
 
   const db = getDb();
-  const bookmarkRows = db
-    .prepare(`SELECT question_id FROM bookmarks`)
-    .all() as { question_id: string }[];
+  const session = getSessionFromRequest(db, request);
+  const bookmarkRows = session
+    ? (db
+        .prepare(`SELECT question_id FROM bookmarks WHERE user_id = ?`)
+        .all(session.user.id) as { question_id: string }[])
+    : [];
   const bookmarkedIds = new Set(bookmarkRows.map((r) => r.question_id));
 
   const allUsable = getMergedQuestions(db, { includeExcluded: false });

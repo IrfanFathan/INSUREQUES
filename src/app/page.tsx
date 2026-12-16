@@ -25,29 +25,34 @@ export default function HomePage() {
   const [savingGoal, setSavingGoal] = useState(false);
   const [goalStatus, setGoalStatus] = useState<string | null>(null);
   const [goalError, setGoalError] = useState<string | null>(null);
-  const [learnerName, setLearnerName] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      setLearnerName(window.localStorage.getItem("insureques_learner_name"));
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
+  const [displayName, setDisplayName] = useState<string | null>(null);
 
   const loadProgress = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
     try {
       const localDate = formatLocalDate();
-      const res = await fetch(`/api/progress?localDate=${localDate}`);
-      if (!res.ok) {
+      const [progressRes, meRes] = await Promise.all([
+        fetch(`/api/progress?localDate=${localDate}`),
+        fetch("/api/auth/me"),
+      ]);
+      if (progressRes.status === 401 || meRes.status === 401) {
+        window.location.assign("/login");
+        return;
+      }
+      if (!progressRes.ok) {
         setLoadError("Unable to load study progress. Please try again.");
         return;
       }
-      const data: ProgressReport = await res.json();
+      const data: ProgressReport = await progressRes.json();
       setReport(data);
       setGoalInput(String(data.streak.dailyGoal));
+      if (meRes.ok) {
+        const meData = (await meRes.json()) as {
+          user?: { displayName?: string };
+        };
+        setDisplayName(meData.user?.displayName ?? null);
+      }
     } catch {
       setLoadError("Network error while loading study progress.");
     } finally {
@@ -111,20 +116,18 @@ export default function HomePage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5">
             <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-              {learnerName
-                ? `Malayalam Insurance Exam Prep — ${learnerName}`
+              {displayName
+                ? `Malayalam Insurance Exam Prep — ${displayName}`
                 : "Malayalam Insurance Exam Prep"}
             </h1>
-            <p className="text-helper text-slate-600">
-              <Link
-                href="/login"
-                className="relative inline-block underline before:absolute before:inset-x-0 before:top-1/2 before:h-[44px] before:-translate-y-1/2 before:content-[''] hover:text-slate-900"
-              >
-                {learnerName
-                  ? "Change local study nickname (stored on this device only)"
-                  : "Set local study nickname (stored on this device only)"}
-              </Link>
-            </p>
+            {displayName && (
+              <p className="text-helper text-[var(--text-secondary)]">
+                Signed in as{" "}
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {displayName}
+                </span>
+              </p>
+            )}
             {loading || !report ? (
               <p className="max-w-xl text-sm text-slate-600">
                 Loading your question pool and study progress...

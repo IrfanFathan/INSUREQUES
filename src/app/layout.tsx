@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Noto_Sans_Malayalam } from "next/font/google";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
 import { OfflineRegister } from "@/components/OfflineRegister";
+import { getServerSession } from "@/lib/server-session";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -60,11 +63,20 @@ export const viewport: Viewport = {
   themeColor: "#1c1c1c",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headersList = await headers();
+  const pathname = headersList.get("x-pathname") ?? "/";
+  const isPublicRoute = pathname === "/login" || pathname === "/signup";
+  const session = await getServerSession();
+
+  if (!isPublicRoute && !session) {
+    redirect("/login");
+  }
+
   return (
     <html
       lang="en"
@@ -76,7 +88,7 @@ export default function RootLayout({
         </a>
         <OfflineRegister />
         <div className="min-h-screen md:flex">
-          <NavBar />
+          <NavBar user={session?.user ?? null} />
           <main
             id="main"
             tabIndex={-1}

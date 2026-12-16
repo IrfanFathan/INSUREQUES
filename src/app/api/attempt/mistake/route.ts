@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 import { AnswerValidationError, tagMistake } from "@/lib/answers";
+import { getSessionFromRequest } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
-    const body = await request.json();
     const db = getDb();
+    const session = getSessionFromRequest(db, request);
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const body = await request.json();
     const attemptId = Number(body.attemptId);
     const questionId = String(body.questionId ?? "").trim();
     if (!Number.isFinite(attemptId) || !questionId) {
@@ -15,6 +20,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
     tagMistake(db, {
+      userId: session.user.id,
       attemptId,
       questionId,
       mistakeTag: body.mistakeTag,

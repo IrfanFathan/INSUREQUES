@@ -1,4 +1,6 @@
+import crypto from "node:crypto";
 import type Database from "better-sqlite3";
+import { LEGACY_USER_ID } from "./db";
 import { getAllQuestionIdsSet } from "./questions";
 
 export interface ProgressBackupPayload {
@@ -54,49 +56,56 @@ export class BackupValidationError extends Error {
 }
 
 export function exportProgressBackup(
-  db: Database.Database
+  db: Database.Database,
+  userId: string = LEGACY_USER_ID
 ): ProgressBackupPayload {
   return {
     version: 1,
     exportedAt: new Date().toISOString(),
     settings: db
-      .prepare(`SELECT key, value FROM user_settings`)
-      .all() as ProgressBackupPayload["settings"],
+      .prepare(`SELECT key, value FROM user_settings WHERE user_id = ?`)
+      .all(userId) as ProgressBackupPayload["settings"],
     dailyActivity: db
-      .prepare(`SELECT local_date, attempts_count FROM daily_activity`)
-      .all() as ProgressBackupPayload["dailyActivity"],
+      .prepare(
+        `SELECT local_date, attempts_count FROM daily_activity WHERE user_id = ?`
+      )
+      .all(userId) as ProgressBackupPayload["dailyActivity"],
     bookmarks: db
-      .prepare(`SELECT question_id, created_at FROM bookmarks`)
-      .all() as ProgressBackupPayload["bookmarks"],
+      .prepare(`SELECT question_id, created_at FROM bookmarks WHERE user_id = ?`)
+      .all(userId) as ProgressBackupPayload["bookmarks"],
     wrongBank: db
       .prepare(
         `SELECT question_id, consecutive_correct, interval_days, next_review_at,
                 last_wrong_at, last_mistake_tag, last_selected_option,
                 confused_with_option, updated_at
-         FROM wrong_bank`
+         FROM wrong_bank
+         WHERE user_id = ?`
       )
-      .all() as ProgressBackupPayload["wrongBank"],
+      .all(userId) as ProgressBackupPayload["wrongBank"],
     attempts: db
       .prepare(
         `SELECT question_id, selected_option, is_correct, confidence, mistake_tag,
                 mode, exam_id, time_spent_ms, local_date, created_at
-         FROM attempts`
+         FROM attempts
+         WHERE user_id = ?`
       )
-      .all() as ProgressBackupPayload["attempts"],
+      .all(userId) as ProgressBackupPayload["attempts"],
     exams: db
       .prepare(
         `SELECT id, question_ids_json, question_count, time_limit_minutes,
                 topic_filter, started_at, submitted_at, score, total,
                 answers_json, elapsed_seconds
-         FROM exams`
+         FROM exams
+         WHERE user_id = ?`
       )
-      .all() as ProgressBackupPayload["exams"],
+      .all(userId) as ProgressBackupPayload["exams"],
   };
 }
 
 export function importProgressBackup(
   db: Database.Database,
-  payload: unknown
+  payload: unknown,
+  userId: string = LEGACY_USER_ID
 ): {
   importedAttempts: number;
   importedWrongBank: number;
@@ -160,47 +169,48 @@ export function importProgressBackup(
   }
 
   const tx = db.transaction(() => {
-    db.prepare(`DELETE FROM attempts`).run();
-    db.prepare(`DELETE FROM wrong_bank`).run();
-    db.prepare(`DELETE FROM bookmarks`).run();
-    db.prepare(`DELETE FROM daily_activity`).run();
-    db.prepare(`DELETE FROM exams`).run();
+    db.prepare(`DELETE FROM attempts WHERE user_id = ?`).run(userId);
+    db.prepare(`DELETE FROM wrong_bank WHERE user_id = ?`).run(userId);
+    db.prepare(`DELETE FROM bookmarks WHERE user_id = ?`).run(userId);
+    db.prepare(`DELETE FROM daily_activity WHERE user_id = ?`).run(userId);
+    db.prepare(`DELETE FROM exams WHERE user_id = ?`).run(userId);
 
     if (settings.length > 0) {
       const stmt = db.prepare(
-        `INSERT INTO user_settings (key, value) VALUES (?, ?)
-         ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+        `INSERT INTO user_settings (user_id, key, value) VALUES (?, ?, ?)
+         ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value`
       );
       for (const s of settings) {
-        stmt.run(String(s.key), String(s.value));
+        stmt.run(userId, String(s.key), String(s.value));
       }
     }
 
     if (dailyActivity.length > 0) {
       const stmt = db.prepare(
-        `INSERT INTO daily_activity (local_date, attempts_count) VALUES (?, ?)`
+        `INSERT INTO daily_activity (user_id, local_date, attempts_count) VALUES (?, ?, ?)`
       );
       for (const d of dailyActivity) {
-        stmt.run(String(d.local_date), Number(d.attempts_count || 0));
+        stmt.run(userId, String(d.local_date), Number(d.attempts_count || 0));
       }
     }
 
     const insertBookmark = db.prepare(
-      `INSERT INTO bookmarks (question_id, created_at) VALUES (?, ?)`
+      `INSERT INTO bookmarks (user_id, question_id, created_at) VALUES (?, ?, ?)`
     );
     for (const b of bookmarks) {
-      insertBookmark.run(b.question_id, b.created_at);
+      insertBookmark.run(userId, b.question_id, b.created_at);
     }
 
     const insertWrong = db.prepare(
       `INSERT INTO wrong_bank
-        (question_id, consecutive_correct, interval_days, next_review_at,
+        (user_id, question_id, consecutive_correct, interval_days, next_review_at,
          last_wrong_at, last_mistake_tag, last_selected_option,
          confused_with_option, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const w of wrongBank) {
       insertWrong.run(
+        userId,
         w.question_id,
         w.consecutive_correct,
         w.interval_days,
@@ -215,12 +225,13 @@ export function importProgressBackup(
 
     const insertAttempt = db.prepare(
       `INSERT INTO attempts
-        (question_id, selected_option, is_correct, confidence, mistake_tag,
+        (user_id, question_id, selected_option, is_correct, confidence, mistake_tag,
          mode, exam_id, time_spent_ms, local_date, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const a of attempts) {
       insertAttempt.run(
+        userId,
         a.question_id,
         a.selected_option,
         a.is_correct,
@@ -235,16 +246,26 @@ export function importProgressBackup(
     }
 
     if (exams.length > 0) {
+      const checkExamOwner = db.prepare(
+        `SELECT user_id FROM exams WHERE id = ?`
+      );
       const insertExam = db.prepare(
         `INSERT INTO exams
-          (id, question_ids_json, question_count, time_limit_minutes,
+          (id, user_id, question_ids_json, question_count, time_limit_minutes,
            topic_filter, started_at, submitted_at, score, total,
            answers_json, elapsed_seconds)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );
       for (const ex of exams) {
+        const collision = checkExamOwner.get(ex.id) as
+          | { user_id: string }
+          | undefined;
+        const examId = collision
+          ? `exam-${crypto.randomUUID().slice(0, 8)}`
+          : ex.id;
         insertExam.run(
-          ex.id,
+          examId,
+          userId,
           ex.question_ids_json,
           ex.question_count,
           ex.time_limit_minutes,

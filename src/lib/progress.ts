@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { LEGACY_USER_ID } from "./db";
 import { TOPIC_LABELS, ALL_TOPICS } from "./labels";
 import {
   getMergedQuestions,
@@ -120,7 +121,8 @@ export function buildStudyPlan(topicStats: TopicStat[]): StudySuggestion[] {
 
 export function getProgressReport(
   db: Database.Database,
-  todayDate: string = formatLocalDate()
+  todayDate: string = formatLocalDate(),
+  userId: string = LEGACY_USER_ID
 ): ProgressReport {
   const questions = getMergedQuestions(db, { includeExcluded: false });
   const qMap = new Map(questions.map((q) => [q.id, q]));
@@ -139,9 +141,10 @@ export function getProgressReport(
     .prepare(
       `SELECT id, question_id, selected_option, is_correct, confidence, mistake_tag, created_at
        FROM attempts
+       WHERE user_id = ?
        ORDER BY created_at DESC, id DESC`
     )
-    .all() as AttemptRow[];
+    .all(userId) as AttemptRow[];
 
   const attemptedIds = new Set<string>();
   let correctAttempts = 0;
@@ -156,15 +159,19 @@ export function getProgressReport(
     totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0;
 
   const wrongBankRows = db
-    .prepare(`SELECT question_id, next_review_at FROM wrong_bank`)
-    .all() as { question_id: string; next_review_at: string }[];
+    .prepare(
+      `SELECT question_id, next_review_at FROM wrong_bank WHERE user_id = ?`
+    )
+    .all(userId) as { question_id: string; next_review_at: string }[];
   const nowIso = new Date().toISOString();
   const dueWrongBankCount = wrongBankRows.filter(
     (r) => r.next_review_at <= nowIso
   ).length;
 
   const bookmarksCount = (
-    db.prepare(`SELECT COUNT(*) as c FROM bookmarks`).get() as { c: number }
+    db
+      .prepare(`SELECT COUNT(*) as c FROM bookmarks WHERE user_id = ?`)
+      .get(userId) as { c: number }
   ).c;
 
   // Continue button target: first unattempted question in sequential order, or Q001
@@ -284,7 +291,7 @@ export function getProgressReport(
     dueWrongBankCount,
     bookmarksCount,
     continueQuestionId,
-    streak: getStreakSummary(db, todayDate),
+    streak: getStreakSummary(db, todayDate, userId),
     sureButWrong,
     byRange,
     byConfidence,

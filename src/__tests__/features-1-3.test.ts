@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type Database from "better-sqlite3";
-import { createDb, resetDbForTests } from "@/lib/db";
+import { createSession } from "@/lib/auth";
+import { createDb, LEGACY_USER_ID, resetDbForTests } from "@/lib/db";
 import {
   clearQuestionCachesForTests,
   getUsableQuestionIdsSet,
@@ -106,17 +107,25 @@ describe("Additional Features 1-3: Topics, Streaks, and Bookmarks", () => {
   });
 
   it("toggles bookmarks and filters saved questions in practice pool", async () => {
+    const { rawToken } = createSession(db, LEGACY_USER_ID);
+    const cookieHeader = `iq_session=${rawToken}`;
+
     const r1 = await toggleBookmark(
       new Request("http://localhost:3000/api/bookmarks", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieHeader,
+        },
         body: JSON.stringify({ questionId: "Q010" }),
       })
     );
     expect((await r1.json()).bookmarked).toBe(true);
 
     const savedRes = await getQuestionsRoute(
-      new Request("http://localhost:3000/api/questions?saved=1")
+      new Request("http://localhost:3000/api/questions?saved=1", {
+        headers: { Cookie: cookieHeader },
+      })
     );
     const savedJson = await savedRes.json();
     expect(savedJson.total).toBe(1);

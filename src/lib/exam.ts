@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type Database from "better-sqlite3";
 import { submitAnswer } from "./answers";
+import { LEGACY_USER_ID } from "./db";
 import { getMergedQuestions, toPublicQuestion } from "./questions";
 import { filterQuestions } from "./search";
 import { formatLocalDate, isValidLocalDate } from "./streak";
@@ -33,11 +34,13 @@ function shuffle<T>(items: T[]): T[] {
 export function createExam(
   db: Database.Database,
   input: {
+    userId?: string;
     questionCount: number;
     timeLimitMinutes: number;
     topic?: TopicId | "all";
   }
 ): { exam: ExamRecord; questions: PublicQuestion[] } {
+  const userId = input.userId ?? LEGACY_USER_ID;
   const count = ALLOWED_EXAM_COUNTS.has(input.questionCount)
     ? input.questionCount
     : 25;
@@ -65,10 +68,11 @@ export function createExam(
 
   db.prepare(
     `INSERT INTO exams
-      (id, question_ids_json, question_count, time_limit_minutes, topic_filter, started_at)
-     VALUES (?, ?, ?, ?, ?, ?)`
+      (id, user_id, question_ids_json, question_count, time_limit_minutes, topic_filter, started_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(
     id,
+    userId,
     JSON.stringify(questionIds),
     questionIds.length,
     timeLimitMinutes,
@@ -95,11 +99,12 @@ export function createExam(
 
 export function getExamPublic(
   db: Database.Database,
-  examId: string
+  examId: string,
+  userId: string = LEGACY_USER_ID
 ): { exam: ExamRecord; questions: PublicQuestion[] } | null {
   const row = db
-    .prepare(`SELECT * FROM exams WHERE id = ?`)
-    .get(examId) as
+    .prepare(`SELECT * FROM exams WHERE id = ? AND user_id = ?`)
+    .get(examId, userId) as
     | {
         id: string;
         question_ids_json: string;
@@ -167,6 +172,7 @@ export interface ExamSubmitResult {
 export function submitExam(
   db: Database.Database,
   input: {
+    userId?: string;
     examId: string;
     answers: Record<string, OptionKey | null>;
     confidences?: Record<string, ConfidenceLevel>;
@@ -174,9 +180,10 @@ export function submitExam(
     localDate?: string;
   }
 ): ExamSubmitResult {
+  const userId = input.userId ?? LEGACY_USER_ID;
   const existing = db
-    .prepare(`SELECT * FROM exams WHERE id = ?`)
-    .get(input.examId) as
+    .prepare(`SELECT * FROM exams WHERE id = ? AND user_id = ?`)
+    .get(input.examId, userId) as
     | { id: string; question_ids_json: string; submitted_at: string | null }
     | undefined;
   if (!existing) {
@@ -202,6 +209,7 @@ export function submitExam(
 
     if (chosen && ["a", "b", "c", "d"].includes(chosen)) {
       const res = submitAnswer(db, {
+        userId,
         questionId: qid,
         selectedOption: chosen,
         confidence,
@@ -244,14 +252,15 @@ export function submitExam(
   db.prepare(
     `UPDATE exams
      SET submitted_at = ?, score = ?, total = ?, answers_json = ?, elapsed_seconds = ?
-     WHERE id = ?`
+     WHERE id = ? AND user_id = ?`
   ).run(
     submittedAt,
     score,
     total,
     JSON.stringify(input.answers),
     elapsedSeconds,
-    input.examId
+    input.examId,
+    userId
   );
 
   return {

@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type Database from "better-sqlite3";
-import { createDb, resetDbForTests } from "@/lib/db";
+import { createSession } from "@/lib/auth";
+import { createDb, LEGACY_USER_ID, resetDbForTests } from "@/lib/db";
 import { clearQuestionCachesForTests, loadRawQuestions } from "@/lib/questions";
 import { createExam, getExamPublic } from "@/lib/exam";
 import { buildPrintablePaperChunks } from "@/lib/print";
@@ -108,7 +109,12 @@ describe("Additional Features 7-9: Print view, Study plan, and Mistake queue", (
       mistakeTag: "misread",
     });
 
-    const res = await getWrongBankRoute();
+    const { rawToken } = createSession(db, LEGACY_USER_ID);
+    const res = await getWrongBankRoute(
+      new Request("http://localhost:3000/api/wrong-bank", {
+        headers: { Cookie: `iq_session=${rawToken}` },
+      })
+    );
     const data = await res.json();
     expect(data.total).toBe(3);
 

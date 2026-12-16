@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSessionFromRequest } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { submitExam } from "@/lib/exam";
 
@@ -7,10 +8,15 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
   try {
+    const db = getDb();
+    const session = getSessionFromRequest(db, request);
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const { id } = await context.params;
     const body = await request.json();
-    const db = getDb();
     const result = submitExam(db, {
+      userId: session.user.id,
       examId: id,
       answers: body.answers ?? {},
       confidences: body.confidences ?? {},
